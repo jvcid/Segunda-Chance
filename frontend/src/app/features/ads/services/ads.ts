@@ -3,7 +3,6 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { Ad, AdPage } from '../models/ad';
-import { AdRequest } from '../models/ad-request';
 
 @Injectable({
   providedIn: 'root',
@@ -18,7 +17,7 @@ export class AdsService {
     size = 4,
     titulo?: string,
     categoryId?: number,
-    tipo?: 'VENDA' | 'DOACAO',
+    tipo?: 'VENDA',
     status?: string,
   ): Observable<AdPage> {
     let params = new HttpParams().set('page', page).set('size', size);
@@ -45,21 +44,5 @@ export class AdsService {
   }
   getAdById(id: number): Observable<Ad> {
     return this.http.get<Ad>(`${this.apiUrl}/${id}`);
-  }
-
-  getMyAds(): Observable<Ad[]> {
-    return this.http.get<Ad[]>(`${this.apiUrl}/me`);
-  }
-
-  createAd(data: AdRequest): Observable<Ad> {
-    return this.http.post<Ad>(this.apiUrl, data);
-  }
-
-  updateAd(id: number, data: AdRequest): Observable<Ad> {
-    return this.http.put<Ad>(`${this.apiUrl}/${id}`, data);
-  }
-
-  deleteAd(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }

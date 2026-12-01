@@ -71,6 +71,10 @@ export class AdDetails implements OnInit {
 
     this.adsService.getAdById(id).subscribe({
       next: (response) => {
+        if (response.tipo !== 'VENDA') {
+          this.router.navigate(['/ads']);
+          return;
+        }
         this.ad.set(response);
 
         this.isLoading.set(false);
@@ -90,10 +94,6 @@ export class AdDetails implements OnInit {
   }
 
   formatPrice(ad: Ad): string {
-    if (ad.tipo === 'DOACAO') {
-      return 'Doação';
-    }
-
     if (ad.preco === null) {
       return 'Preço não informado';
     }

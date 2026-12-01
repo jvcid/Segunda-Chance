@@ -27,9 +27,9 @@ export class Register {
 
   readonly registerForm = this.fb.nonNullable.group(
     {
-      name: ['', [Validators.required, Validators.maxLength(100)]],
+      name: ['', [Validators.required, Validators.maxLength(45)]],
 
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', [Validators.required, Validators.email, Validators.maxLength(60)]],
 
       password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(100)]],
 

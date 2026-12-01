@@ -1,10 +1,10 @@
 <section class="register">
   <div class="register-header">
-    <span class="register-eyebrow"> Faça parte da comunidade </span>
+    <span class="register-eyebrow"> Sua conta Segunda Chance </span>
 
     <h2>Criar conta</h2>
 
-    <p>Cadastre-se para comprar, vender e doar itens no Segunda Chance.</p>
+    <p>Crie sua conta de comprador. Você poderá ativar uma conta de vendedor posteriormente.</p>
   </div>
 
   <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
@@ -24,7 +24,7 @@
       }
 
       @if (registerForm.controls.name.touched && registerForm.controls.name.hasError('maxlength')) {
-        <small class="field-error"> O nome deve ter no máximo 100 caracteres. </small>
+        <small class="field-error"> O nome deve ter no máximo 45 caracteres. </small>
       }
     </div>
 
@@ -45,6 +45,7 @@
         <small class="field-error"> O e-mail é obrigatório. </small>
       }
 
+      @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('maxlength')) { <small class="field-error"> O e-mail deve ter no máximo 60 caracteres. </small> }
       @if (registerForm.controls.email.touched && registerForm.controls.email.hasError('email')) {
         <small class="field-error"> Informe um e-mail válido. </small>
       }

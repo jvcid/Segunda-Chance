@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { environment } from '../../../../../environments/environment';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { AuthService } from '../../../../features/auth/services/auth';
@@ -14,6 +15,7 @@ export class Header {
   private readonly router = inject(Router);
 
   readonly isLoggedIn = this.authService.isLoggedIn;
+  readonly sellerUrl = environment.sellerUrl;
 
   readonly isMobileMenuOpen = signal(false);
 

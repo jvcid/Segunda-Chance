@@ -5,13 +5,12 @@
   <section class="search-section">
     <div class="container">
       <div class="search-content">
-        <span class="eyebrow">Explore a comunidade</span>
+        <span class="eyebrow">Explore os produtos</span>
 
-        <h1>Encontre algo que possa ganhar uma nova história.</h1>
+        <h1>Descubra sua próxima oportunidade.</h1>
 
         <p>
-          Explore livros, eletrônicos, materiais acadêmicos e outros itens anunciados pela
-          comunidade.
+          Encontre eletrônicos, livros e muito mais entre os produtos anunciados por vendedores.
         </p>
 
         <form class="search-bar" (submit)="$event.preventDefault(); search(searchInput.value)">
@@ -39,7 +38,7 @@
             <h2>Filtros</h2>
           </div>
 
-          @if (searchTerm() || selectedCategoryId() !== null || selectedType()) {
+          @if (searchTerm() || selectedCategoryId() !== null) {
             <button type="button" class="clear-button" (click)="clearFilters()">
               Limpar filtros
             </button>
@@ -78,33 +77,6 @@
             }
           </div>
         </div>
-
-        <!-- TIPO -->
-        <div class="filters-row">
-          <span class="filter-label"> Tipo </span>
-
-          <div class="filter-options">
-            <button type="button" [class.active]="selectedType() === ''" (click)="filterByType('')">
-              Todos
-            </button>
-
-            <button
-              type="button"
-              [class.active]="selectedType() === 'VENDA'"
-              (click)="filterByType('VENDA')"
-            >
-              Venda
-            </button>
-
-            <button
-              type="button"
-              [class.active]="selectedType() === 'DOACAO'"
-              (click)="filterByType('DOACAO')"
-            >
-              Doação
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -121,11 +93,11 @@
         <div>
           <span class="eyebrow"> Marketplace </span>
 
-          <h2>Anúncios disponíveis</h2>
+          <h2>Produtos disponíveis</h2>
         </div>
 
         @if (!isLoading() && !hasError()) {
-          <span class="result-count"> {{ ads().length }} item(ns) nesta página </span>
+          <span class="result-count"> {{ ads().length }} produto(s) nesta página </span>
         }
       </div>
 
@@ -185,9 +157,7 @@
                     {{ ad.categoryName }}
                   </span>
 
-                  <span class="type" [class.donation]="ad.tipo === 'DOACAO'">
-                    {{ ad.tipo === 'DOACAO' ? 'Doação' : 'Venda' }}
-                  </span>
+                  <span class="type">Produto</span>
                 </div>
 
                 <h3>
@@ -199,7 +169,7 @@
                 </p>
 
                 <div class="ad-footer">
-                  <strong [class.donation]="ad.tipo === 'DOACAO'">
+                  <strong >
                     {{ formatPrice(ad) }}
                   </strong>
 

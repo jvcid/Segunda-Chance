@@ -1,263 +1,42 @@
 <app-header />
-
-<main class="landing">
-  <!-- HERO -->
+<main class="storefront">
   <section class="hero">
-    <div class="container hero-content">
+    <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow">Economia circular no campus</span>
-
-        <h1>Dê uma nova vida ao que você não usa.</h1>
-
-        <p class="hero-description">
-          Encontre livros, materiais, eletrônicos e outros itens compartilhados pela comunidade
-          acadêmica da Universidade de Fortaleza.
-        </p>
-
-        <div class="hero-search">
-          <input
-            #searchInput
-            type="search"
-            placeholder="O que você está procurando?"
-            aria-label="Buscar anúncios"
-            (keyup.enter)="search(searchInput.value)"
-          />
-
-          <button type="button" (click)="search(searchInput.value)">Buscar</button>
-        </div>
-
-        <div class="hero-actions">
-          <a routerLink="/ads" class="primary-action"> Explorar itens </a>
-
-          <button type="button" class="secondary-action" (click)="createAd()">
-            Anunciar um item
-          </button>
-        </div>
-
-        <p class="community-note">Compra, venda e doação entre membros da comunidade acadêmica.</p>
+        <span class="eyebrow"><span class="eyebrow-dot"></span> SEGUNDA CHANCE MARKETPLACE</span>
+        <h1>Encontre o que precisa.<br /><span>Dê uma nova história ao que existe.</span></h1>
+        <p>Produtos selecionados por vendedores independentes. Descubra oportunidades e faça escolhas mais conscientes em um só lugar.</p>
+        <form class="hero-search" (submit)="$event.preventDefault(); search(searchInput.value)">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input #searchInput type="search" autocomplete="off" placeholder="Busque produtos, livros, eletrônicos..." aria-label="Pesquisar produtos" />
+          <button type="submit">Explorar <span aria-hidden="true">→</span></button>
+        </form>
+        <div class="hero-points"><span>✓ Navegação simples</span><span>✓ Vendedores independentes</span><span>✓ Reutilização consciente</span></div>
       </div>
-
-      <div class="hero-visual">
-        <div class="hero-brand">
-          <img src="/brand/logo-horizontal.png" alt="Segunda Chance" />
-        </div>
-
-        <div class="circular-message">
-          <span>Reutilize</span>
-          <strong>Compartilhe</strong>
-          <span>Faça circular</span>
-        </div>
+      <div class="hero-art" aria-label="Segunda Chance, novas oportunidades">
+        <div class="art-ring ring-one"></div><div class="art-ring ring-two"></div>
+        <img src="/brand/logo-horizontal.png" alt="Logotipo Segunda Chance" />
+        <div class="art-sticker sticker-top"><span>↗</span> Novas oportunidades</div>
+        <div class="art-sticker sticker-bottom"><span>✓</span> Descubra mais</div>
       </div>
     </div>
   </section>
-
-  <!-- ESTATÍSTICAS -->
-  <section class="statistics-section">
-    <div class="container statistics">
-      @for (statistic of statistics; track statistic.label) {
-        <div class="statistic">
-          <strong>{{ statistic.value }}</strong>
-          <span>{{ statistic.label }}</span>
-        </div>
-      }
+  <section class="category-section">
+    <div class="wrap">
+      <div class="section-heading"><div><span class="eyebrow">NAVEGUE COM FACILIDADE</span><h2>O que você procura hoje?</h2></div><a routerLink="/ads">Ver todos os produtos <span aria-hidden="true">→</span></a></div>
+      <div class="category-grid">@for (category of categories; track category) { <button type="button" (click)="openCategory(category)"><span class="category-icon" aria-hidden="true">{{ $index === 0 ? '⌁' : $index === 1 ? '▣' : $index === 2 ? '▤' : $index === 3 ? '⌂' : $index === 4 ? '◇' : '⋯' }}</span><span>{{ category }}</span><span class="category-arr" aria-hidden="true">↗</span></button> }</div>
     </div>
   </section>
-
-  <!-- CATEGORIAS -->
-  <section class="categories-section">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">Explore a comunidade</span>
-          <h2>Encontre o que você precisa.</h2>
-        </div>
-
-        <a routerLink="/ads" class="section-link"> Ver todos os itens </a>
-      </div>
-
-      <div class="categories">
-        @for (category of categories; track category) {
-          <button type="button" class="category-card" (click)="openCategory(category)">
-            <span class="category-name">
-              {{ category }}
-            </span>
-
-            <span class="category-arrow" aria-hidden="true"> → </span>
-          </button>
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- ÚLTIMOS ANÚNCIOS -->
   <section class="recent-section">
-    <div class="container">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">Novidades</span>
-          <h2>Itens que acabaram de chegar.</h2>
-        </div>
-
-        <a routerLink="/ads" class="section-link"> Explorar anúncios </a>
-      </div>
-
-      @if (isLoadingAds()) {
-        <div class="ads-state">
-          <p>Carregando anúncios...</p>
-        </div>
-      } @else if (adsError()) {
-        <div class="ads-state">
-          <p>Não foi possível carregar os anúncios.</p>
-
-          <button type="button" (click)="loadRecentAds()">Tentar novamente</button>
-        </div>
-      } @else if (recentAds().length === 0) {
-        <div class="ads-state">
-          <p>Nenhum anúncio disponível no momento.</p>
-        </div>
-      } @else {
-        <div class="ads-grid">
-          @for (ad of recentAds(); track ad.id) {
-            <article
-              class="ad-card"
-              tabindex="0"
-              (click)="openAd(ad.id)"
-              (keyup.enter)="openAd(ad.id)"
-            >
-              <div class="ad-image">
-                @if (ad.imagemPrincipalUrl) {
-                  <img [src]="ad.imagemPrincipalUrl" [alt]="ad.titulo" />
-                } @else {
-                  <div class="ad-image-placeholder">
-                    <span>{{ ad.categoryName }}</span>
-                  </div>
-                }
-              </div>
-
-              <div class="ad-content">
-                <span class="ad-category">
-                  {{ ad.categoryName }}
-                </span>
-
-                <h3>
-                  {{ ad.titulo }}
-                </h3>
-
-                <div class="ad-footer">
-                  <strong [class.donation]="ad.tipo === 'DOACAO'">
-                    {{ formatPrice(ad) }}
-                  </strong>
-
-                  <span aria-hidden="true"> → </span>
-                </div>
-              </div>
-            </article>
-          }
-        </div>
-      }
+    <div class="wrap">
+      <div class="section-heading"><div><span class="eyebrow">CATÁLOGO</span><h2>Chegaram recentemente</h2><p>Explore os itens disponíveis na vitrine.</p></div><a routerLink="/ads">Explorar catálogo <span aria-hidden="true">→</span></a></div>
+      @if (isLoadingAds()) { <div class="state">Carregando produtos...</div> }
+      @else if (adsError()) { <div class="state"><strong>Não foi possível consultar o catálogo.</strong><p>Confira a conexão com a API e tente novamente.</p><button type="button" (click)="loadRecentAds()">Tentar novamente</button></div> }
+      @else if (!recentAds().length) { <div class="state"><strong>Estamos preparando o catálogo.</strong><p>Nenhum produto disponível no momento.</p><a routerLink="/ads">Ver catálogo</a></div> }
+      @else { <div class="products-grid">@for (ad of recentAds(); track ad.id) {<button type="button" class="product-card" (click)="openAd(ad.id)"><div class="product-picture">@if (ad.imagemPrincipalUrl) {<img [src]="ad.imagemPrincipalUrl" [alt]="ad.titulo" />} @else {<span>{{ ad.categoryName }}</span>}</div><div class="product-body"><span class="product-category">{{ ad.categoryName }}</span><h3>{{ ad.titulo }}</h3><div class="product-price"><strong>{{ formatPrice(ad) }}</strong><span aria-hidden="true">↗</span></div></div></button>}</div> }
     </div>
   </section>
-  <!-- COMO FUNCIONA -->
-  <section class="how-it-works">
-    <div class="container">
-      <div class="how-heading">
-        <span class="eyebrow">Como funciona</span>
-
-        <h2>Um objeto parado pode ser útil para outra pessoa.</h2>
-
-        <p>
-          O Segunda Chance aproxima pessoas da comunidade acadêmica para que objetos continuem
-          circulando em vez de serem descartados.
-        </p>
-      </div>
-
-      <div class="steps">
-        <article class="step">
-          <span class="step-number">01</span>
-
-          <h3>Anuncie</h3>
-
-          <p>Publique um item que você não utiliza mais e escolha entre venda ou doação.</p>
-        </article>
-
-        <article class="step">
-          <span class="step-number">02</span>
-
-          <h3>Conecte-se</h3>
-
-          <p>Encontre pessoas da comunidade interessadas em dar uma nova utilidade ao objeto.</p>
-        </article>
-
-        <article class="step">
-          <span class="step-number">03</span>
-
-          <h3>Faça circular</h3>
-
-          <p>Um item que estava parado ganha uma nova história dentro da própria universidade.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- COMUNIDADE -->
-  <section class="community-section">
-    <div class="container community-content">
-      <div>
-        <span class="eyebrow">Feito para a comunidade</span>
-
-        <h2>
-          Mais reutilização.<br />
-          Menos desperdício.
-        </h2>
-
-        <p>
-          Uma plataforma criada para incentivar colaboração, acesso e consumo consciente dentro da
-          comunidade acadêmica.
-        </p>
-      </div>
-
-      <div class="community-values">
-        <strong>Compre.</strong>
-        <strong>Venda.</strong>
-        <strong>Doe.</strong>
-
-        <span> Dê uma nova vida aos objetos. </span>
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA FINAL -->
-  <section class="final-cta">
-    <div class="container">
-      <div class="cta-card">
-        <div>
-          <span class="eyebrow">Segunda Chance</span>
-
-          <h2>Tem algo parado por aí?</h2>
-
-          <p>
-            Anuncie para a comunidade e dê uma nova oportunidade a um objeto que você não utiliza
-            mais.
-          </p>
-        </div>
-
-        <div class="cta-actions">
-          <button type="button" class="primary-action" (click)="createAd()">
-            Anunciar um item
-          </button>
-
-          <a routerLink="/about" class="secondary-action"> Conheça o projeto </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container footer-content">
-      <img src="/brand/logo-white.png" alt="Segunda Chance" class="footer-logo" />
-
-      <p>Plataforma universitária de compra, venda e doação de objetos usados.</p>
-    </div>
-  </footer>
+  <section class="benefits"><div class="wrap benefits-grid"><article><span>01</span><h3>Encontre</h3><p>Pesquise por categoria ou nome e descubra opções no catálogo.</p></article><article><span>02</span><h3>Conheça</h3><p>Consulte os detalhes e entre em contato por uma solicitação de interesse.</p></article><article><span>03</span><h3>Acompanhe</h3><p>Veja suas solicitações em um único lugar, com sua conta cadastrada.</p></article></div></section>
+  <section class="seller-cta"><div class="wrap seller-cta-inner"><div><span class="eyebrow">PARA QUEM VENDE</span><h2>Seu catálogo merece um espaço próprio.</h2><p>Organize produtos, estoque e acompanhe métricas no portal do vendedor.</p></div><a [href]="sellerUrl" target="_blank" rel="noopener noreferrer">Conhecer o Seller <span aria-hidden="true">↗</span></a></div></section>
+  <footer><div class="wrap footer-inner"><img src="/brand/logo-white.png" alt="Segunda Chance" /><p>Segunda Chance · Marketplace de oportunidades</p><a routerLink="/about">Sobre o projeto</a></div></footer>
 </main>
