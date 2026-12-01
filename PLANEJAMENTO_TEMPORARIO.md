@@ -30,8 +30,10 @@ Etapa 1 validada manualmente no navegador com a API local e H2 em memória. A ve
 
 A vitrine já consome anúncios e categorias da API, filtra produtos `VENDA` com status `DISPONIVEL` e exibe carregamento, erro e lista vazia. Falta comprovar o fluxo com o Seller integrado.
 
-- [ ] Usar a mesma API local para Seller e vitrine. Cadastrar e editar pelo Seller e verificar o anúncio na listagem, nos detalhes e no filtro de categoria da vitrine.
-- [ ] Conferir carregamento, erro e lista vazia no fluxo existente. Corrigir somente divergências que impeçam o aceite, como endereço da API, filtros ou mapeamento.
+- [x] Usar a mesma API local para Seller e vitrine. Cadastrar e editar pelo Seller e verificar o anúncio na listagem, nos detalhes e no filtro de categoria da vitrine.
+- [x] Conferir carregamento, erro e lista vazia no fluxo existente. Corrigir somente divergências que impeçam o aceite, como endereço da API, filtros ou mapeamento.
+
+Etapa 2 validada no navegador com Seller e vitrine usando a mesma API local e H2 em memória. A publicação e a edição apareceram na listagem, no detalhe e nos filtros de categoria. Foram verificados o catálogo vazio, o carregamento e a recuperação após falhas simuladas de anúncios e categorias. O botão de tentar novamente no detalhe passou a consultar o ID da rota.
 
 ## Etapa 3 — Preparar a interface de checkout
 
