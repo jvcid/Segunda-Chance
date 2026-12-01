@@ -60,6 +60,13 @@
           </div>
 
           <div class="info-row">
+            <span>Buyer ID</span>
+            <strong>{{ buyerCode() || 'Indisponível no backend atual' }}</strong>
+          </div>
+          @if (sellerCode()) {
+            <div class="info-row"><span>Seller ID</span><strong>{{sellerCode()}}</strong></div>
+          }
+          <div class="info-row">
             <span>Perfil</span>
 
             <strong>
@@ -71,34 +78,14 @@
         <article class="actions-card">
           <span class="card-label"> Sua atividade </span>
 
-          <a routerLink="/my-ads" class="action-link">
-            <div>
-              <strong> Meus anúncios </strong>
-
-              <span> Gerencie os itens que você publicou. </span>
-            </div>
-
-            <span>→</span>
+          <a routerLink="/requests/sent" class="action-link">
+            <div><strong> Meus interesses </strong><span> Acompanhe suas solicitações de compra. </span></div><span>→</span>
           </a>
-
-          <a routerLink="/requests" class="action-link">
-            <div>
-              <strong> Solicitações </strong>
-
-              <span> Acompanhe pedidos enviados e recebidos. </span>
-            </div>
-
-            <span>→</span>
+          <a routerLink="/ads" class="action-link">
+            <div><strong> Explorar produtos </strong><span> Veja os produtos disponíveis na vitrine. </span></div><span>→</span>
           </a>
-
-          <a routerLink="/ads/create" class="action-link">
-            <div>
-              <strong> Anunciar novo item </strong>
-
-              <span> Coloque outro objeto em circulação. </span>
-            </div>
-
-            <span>→</span>
+          <a [href]="sellerUrl" target="_blank" rel="noopener noreferrer" class="action-link">
+            <div><strong> Área do vendedor </strong><span> Portal independente de gestão comercial. </span></div><span>→</span>
           </a>
         </article>
       </section>
@@ -106,11 +93,10 @@
       <section class="profile-message">
         <span class="eyebrow"> Segunda Chance </span>
 
-        <h2>Sua participação mantém a comunidade em movimento.</h2>
+        <h2>Um marketplace construído para dar novas oportunidades aos produtos.</h2>
 
         <p>
-          Cada anúncio, doação e solicitação ajuda a prolongar a vida útil dos objetos dentro da
-          comunidade acadêmica.
+          Explore produtos de diferentes vendedores e acompanhe seus interesses.
         </p>
       </section>
     }

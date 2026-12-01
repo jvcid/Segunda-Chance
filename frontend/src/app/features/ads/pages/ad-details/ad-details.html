@@ -57,17 +57,13 @@
             <span class="category">
               {{ currentAd.categoryName }}
             </span>
-
-            <span class="type" [class.donation]="currentAd.tipo === 'DOACAO'">
-              {{ currentAd.tipo === 'DOACAO' ? 'Doação' : 'Venda' }}
-            </span>
           </div>
 
           <h1>
             {{ currentAd.titulo }}
           </h1>
 
-          <div class="price" [class.donation]="currentAd.tipo === 'DOACAO'">
+          <div class="price">
             {{ formatPrice(currentAd) }}
           </div>
 
@@ -80,7 +76,7 @@
           </div>
 
           <div class="owner-card">
-            <span class="owner-label"> Anunciado por </span>
+            <span class="owner-label"> Vendido por </span>
 
             <strong>
               {{ currentAd.userName }}
@@ -97,11 +93,7 @@
 
           <!-- BOTÃO DE INTERESSE -->
           <button type="button" class="interest-button" (click)="requestItem()">
-            @if (currentAd.tipo === 'DOACAO') {
-              Tenho interesse
-            } @else {
-              Quero este item
-            }
+            Tenho interesse neste produto
           </button>
 
           @if (!isLoggedIn()) {
@@ -114,7 +106,7 @@
               <div>
                 <strong> Solicitação enviada. </strong>
 
-                <span> O anunciante poderá visualizar sua mensagem. </span>
+                <span> O vendedor poderá visualizar sua mensagem. </span>
               </div>
 
               <a routerLink="/requests/sent"> Ver enviadas </a>
@@ -134,7 +126,7 @@
               <div class="request-heading">
                 <span class="request-eyebrow"> Demonstrar interesse </span>
 
-                <h3>Envie uma mensagem ao anunciante</h3>
+                <h3>Envie uma mensagem ao vendedor</h3>
 
                 <p>Apresente-se brevemente e diga por que tem interesse no item.</p>
               </div>
@@ -185,8 +177,7 @@
         <h2>Um item usado não precisa ser um item sem utilidade.</h2>
 
         <p>
-          Ao comprar ou receber um objeto da comunidade, você ajuda a prolongar sua vida útil e
-          reduzir desperdícios.
+          Ao adquirir um produto de segunda mão, você contribui para prolongar sua vida útil.
         </p>
       </section>
     }

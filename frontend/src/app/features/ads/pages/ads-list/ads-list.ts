@@ -38,7 +38,6 @@ export class AdsList implements OnInit {
 
   readonly selectedCategoryId = signal<number | null>(null);
 
-  readonly selectedType = signal<'' | 'VENDA' | 'DOACAO'>('');
 
   ngOnInit(): void {
     const search = this.route.snapshot.queryParamMap.get('search');
@@ -106,7 +105,7 @@ export class AdsList implements OnInit {
 
     const categoryId = this.selectedCategoryId() ?? undefined;
 
-    const tipo = this.selectedType() || undefined;
+    const tipo = 'VENDA';
 
     this.adsService.getAds(page, 8, search || undefined, categoryId, tipo, 'DISPONIVEL').subscribe({
       next: (response) => {
@@ -144,20 +143,11 @@ export class AdsList implements OnInit {
     this.loadAds(0);
   }
 
-  filterByType(type: '' | 'VENDA' | 'DOACAO'): void {
-    this.selectedType.set(type);
-
-    this.currentPage.set(0);
-
-    this.loadAds(0);
-  }
-
   clearFilters(): void {
     this.searchTerm.set('');
 
     this.selectedCategoryId.set(null);
 
-    this.selectedType.set('');
 
     this.currentPage.set(0);
 
@@ -181,10 +171,6 @@ export class AdsList implements OnInit {
   }
 
   formatPrice(ad: Ad): string {
-    if (ad.tipo === 'DOACAO') {
-      return 'Doação';
-    }
-
     if (ad.preco === null) {
       return 'Preço não informado';
     }
