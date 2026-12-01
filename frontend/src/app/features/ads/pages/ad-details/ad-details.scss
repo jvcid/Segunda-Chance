@@ -271,6 +271,7 @@
 
 /* BOTÃO */
 
+.buy-button,
 .interest-button {
   width: 100%;
   min-height: 54px;
@@ -293,12 +294,27 @@
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--sc-primary-hover);
 
     transform: translateY(-2px);
 
     box-shadow: 0 10px 24px rgba(15, 125, 187, 0.2);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.buy-button ~ .interest-button {
+  color: var(--sc-primary);
+  background: var(--sc-surface);
+  border: 1px solid var(--sc-border);
+
+  &:hover:not(:disabled) {
+    background: var(--sc-primary-soft);
   }
 }
 

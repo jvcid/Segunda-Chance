@@ -1,11 +1,15 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import { Ad } from '../../models/ad';
 import { AdsService } from '../../services/ads';
 
 import { AuthService } from '../../../auth/services/auth';
+import { CheckoutService } from '../../../orders/services/checkout';
 import { RequestsService } from '../../../requests/services/requests';
 
 import { Header } from '../../../../shared/components/layout/header/header';
@@ -19,10 +23,12 @@ import { Header } from '../../../../shared/components/layout/header/header';
 export class AdDetails implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly adsService = inject(AdsService);
 
   private readonly authService = inject(AuthService);
+  private readonly checkoutService = inject(CheckoutService);
 
   private readonly requestsService = inject(RequestsService);
 
@@ -34,6 +40,8 @@ export class AdDetails implements OnInit {
   readonly hasError = signal(false);
 
   readonly isLoggedIn = this.authService.isLoggedIn;
+  readonly isStartingCheckout = signal(false);
+  readonly checkoutError = signal('');
 
   readonly showRequestForm = signal(false);
 
@@ -104,6 +112,52 @@ export class AdDetails implements OnInit {
     });
   }
 
+  buy(): void {
+    const currentAd = this.ad();
+
+    if (!currentAd || currentAd.status !== 'DISPONIVEL' || this.isStartingCheckout()) {
+      return;
+    }
+
+    if (!this.authService.isAuthenticated()) {
+      this.redirectToLogin(currentAd.id);
+      return;
+    }
+
+    this.checkoutError.set('');
+    this.isStartingCheckout.set(true);
+
+    this.checkoutService
+      .start({ anuncioId: currentAd.id })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.isStartingCheckout.set(false)),
+      )
+      .subscribe({
+        next: (response) => {
+          const url = URL.parse(response?.checkoutUrl ?? '');
+
+          if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:')) {
+            this.checkoutError.set('Não foi possível abrir o checkout. Tente novamente.');
+            return;
+          }
+
+          window.location.assign(url.href);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 401) {
+            this.authService.logout();
+            this.redirectToLogin(currentAd.id);
+            return;
+          }
+
+          this.checkoutError.set(
+            error.error?.message || 'Não foi possível iniciar a compra. Tente novamente.',
+          );
+        },
+      });
+  }
+
   requestItem(): void {
     const currentAd = this.ad();
 
@@ -112,12 +166,7 @@ export class AdDetails implements OnInit {
     }
 
     if (!this.isLoggedIn()) {
-      this.router.navigate(['/login'], {
-        queryParams: {
-          returnUrl: `/ads/${currentAd.id}`,
-        },
-      });
-
+      this.redirectToLogin(currentAd.id);
       return;
     }
 
@@ -145,12 +194,7 @@ export class AdDetails implements OnInit {
     }
 
     if (!this.isLoggedIn()) {
-      this.router.navigate(['/login'], {
-        queryParams: {
-          returnUrl: `/ads/${currentAd.id}`,
-        },
-      });
-
+      this.redirectToLogin(currentAd.id);
       return;
     }
 
@@ -192,17 +236,16 @@ export class AdDetails implements OnInit {
           this.isSendingRequest.set(false);
 
           if (error.status === 401 || error.status === 403) {
-            this.router.navigate(['/login'], {
-              queryParams: {
-                returnUrl: `/ads/${currentAd.id}`,
-              },
-            });
-
+            this.redirectToLogin(currentAd.id);
             return;
           }
 
           this.requestError.set(error.error?.message ?? 'Não foi possível enviar sua solicitação.');
         },
       });
+  }
+
+  private redirectToLogin(adId: number): void {
+    this.router.navigate(['/login'], { queryParams: { returnUrl: `/ads/${adId}` } });
   }
 }
