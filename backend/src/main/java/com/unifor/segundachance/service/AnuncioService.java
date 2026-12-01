@@ -13,6 +13,7 @@ import com.unifor.segundachance.exception.ResourceNotFoundException;
 import com.unifor.segundachance.repository.AnuncioRepository;
 import com.unifor.segundachance.repository.CategoryRepository;
 import com.unifor.segundachance.repository.ImagemAnuncioRepository;
+import com.unifor.segundachance.repository.SellerProfileRepository;
 import com.unifor.segundachance.security.AuthenticatedUserService;
 import com.unifor.segundachance.specification.AnuncioSpecification;
 import org.springframework.data.domain.Page;
@@ -31,17 +32,20 @@ public class AnuncioService {
     private final CategoryRepository categoryRepository;
     private final AuthenticatedUserService authenticatedUserService;
     private final ImagemAnuncioRepository imagemAnuncioRepository;
+    private final SellerProfileRepository sellerProfileRepository;
 
     public AnuncioService(
             AnuncioRepository anuncioRepository,
             CategoryRepository categoryRepository,
             AuthenticatedUserService authenticatedUserService,
-            ImagemAnuncioRepository imagemAnuncioRepository
+            ImagemAnuncioRepository imagemAnuncioRepository,
+            SellerProfileRepository sellerProfileRepository
     ) {
         this.anuncioRepository = anuncioRepository;
         this.categoryRepository = categoryRepository;
         this.authenticatedUserService = authenticatedUserService;
         this.imagemAnuncioRepository = imagemAnuncioRepository;
+        this.sellerProfileRepository = sellerProfileRepository;
     }
 
     @Transactional
@@ -50,6 +54,8 @@ public class AnuncioService {
 
         User authenticatedUser =
                 authenticatedUserService.getAuthenticatedUser();
+
+        exigirVendedor(authenticatedUser);
 
         Anuncio anuncio = new Anuncio();
         anuncio.setTitulo(dto.getTitulo());
@@ -87,7 +93,7 @@ public class AnuncioService {
                                 )
                         )
                         .and(
-                                AnuncioSpecification.possuiTipo(tipo)
+                                AnuncioSpecification.possuiTipo(TipoAnuncio.VENDA)
                         )
                         .and(
                                 AnuncioSpecification.possuiStatus(status)
@@ -114,7 +120,11 @@ public class AnuncioService {
 
     @Transactional(readOnly = true)
     public AnuncioResponseDTO findById(Integer id) {
-        return toResponseDTO(buscarAnuncio(id));
+        Anuncio anuncio = buscarAnuncio(id);
+        if (anuncio.getTipo() != TipoAnuncio.VENDA) {
+            throw new ResourceNotFoundException("Produto não encontrado");
+        }
+        return toResponseDTO(anuncio);
     }
 
     @Transactional
@@ -127,6 +137,7 @@ public class AnuncioService {
         User authenticatedUser =
                 authenticatedUserService.getAuthenticatedUser();
 
+        exigirVendedor(authenticatedUser);
         validarProprietario(anuncio, authenticatedUser);
 
         Category category =
@@ -153,27 +164,26 @@ public class AnuncioService {
         User authenticatedUser =
                 authenticatedUserService.getAuthenticatedUser();
 
+        exigirVendedor(authenticatedUser);
         validarProprietario(anuncio, authenticatedUser);
 
         anuncioRepository.delete(anuncio);
     }
 
-    private void definirPreco(
-            Anuncio anuncio,
-            AnuncioRequestDTO dto
-    ) {
-        if (dto.getTipo() == TipoAnuncio.DOACAO) {
-            anuncio.setPreco(null);
-            return;
+    private void definirPreco(Anuncio anuncio, AnuncioRequestDTO dto) {
+        if (dto.getTipo() != TipoAnuncio.VENDA) {
+            throw new BusinessException("Somente produtos para venda podem ser publicados");
         }
-
-        if (dto.getPreco() == null) {
-            throw new BusinessException(
-                    "Preço é obrigatório para anúncios de venda"
-            );
+        if (dto.getPreco() == null || dto.getPreco().signum() <= 0) {
+            throw new BusinessException("O preço de venda deve ser maior que zero");
         }
-
         anuncio.setPreco(dto.getPreco());
+    }
+
+    private void exigirVendedor(User user) {
+        if (!sellerProfileRepository.existsByUserId(user.getId())) {
+            throw new ForbiddenOperationException("Ative seu perfil de vendedor antes de publicar ou gerenciar produtos");
+        }
     }
 
     private void validarProprietario(
