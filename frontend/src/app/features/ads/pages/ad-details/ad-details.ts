@@ -48,6 +48,10 @@ export class AdDetails implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadAd();
+  }
+
+  loadAd(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
 
     if (!idParam) {
@@ -62,10 +66,6 @@ export class AdDetails implements OnInit {
       return;
     }
 
-    this.loadAd(id);
-  }
-
-  loadAd(id: number): void {
     this.isLoading.set(true);
     this.hasError.set(false);
 

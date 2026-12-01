@@ -1,0 +1,71 @@
+# Segunda Chance — planejamento temporário do MVP
+
+Base: tarefas 1 a 5 da seção 7 do PDF `Segunda_Chance_Relatorio_e_Divisao_de_Tarefas.pdf` e revisão do código local em 01/12/2026 (`852f49b`).
+
+O objetivo é demonstrar um vendedor publicando um produto, o comprador encontrando o anúncio e fazendo uma compra de teste, e o pedido exibindo o estado confirmado pela API.
+
+## Como usar o checklist
+
+- Começar a etapa 1 somente com autorização explícita. A partir da etapa 2, começar somente após concluir a etapa anterior e receber nova autorização.
+- Marcar os itens conforme forem validados. Ao fechar a etapa, resumir na conversa o que mudou, o que foi testado e qualquer pendência ou limitação. Aguardar autorização antes de seguir.
+- Usar as decisões deste checklist como escopo do MVP. Se a API entregue divergir, adaptar o serviço Angular ao contrato real quando ele atender ao mesmo requisito. Levar para decisão apenas divergências que mudem o escopo ou impeçam o aceite.
+- A dupla conduz Oracle, SQL/JDBC, regras e persistência de pedidos, Checkout Pro, Webhook e segurança do backend. O ajudante cuida das interfaces Angular. Os dois validam a integração final. As etapas de catálogo podem usar a API e o banco local existentes enquanto o Oracle estiver pendente.
+- Os endpoints de pedidos e checkout abaixo definem o contrato de referência para as interfaces. A implementação desses endpoints ainda é uma dependência do backend.
+
+## Etapa 1 — Integrar o Seller à API
+
+**GPT-6.2 Sol · esforço médio**
+
+O login, a consulta da identidade e a ativação do perfil de vendedor já chamam a API. O cadastro e a edição de produtos ainda usam `localStorage`, inclusive após login real. A API já oferece `GET /api/anuncios/me`, `POST /api/anuncios`, `PUT /api/anuncios/{id}` e `GET /api/categories`.
+
+- [x] Reaproveitar o login e a tela de produtos do Seller. No modo com login real, listar os próprios anúncios, cadastrar e editar pela API. O formulário envia título, descrição, preço, ID da categoria escolhida e o tipo fixo `VENDA`. O backend já cria o anúncio como `DISPONIVEL`, então salvar um novo produto já o publica.
+- [x] Manter SKU, estoque, tipo físico/software, rascunho e pausa no modo demonstrativo existente. O catálogo do modo com login real vem da API, inclusive ao abrir uma nova sessão.
+- [x] Validar que um vendedor cadastra, consulta e edita um produto persistido e que outro vendedor não consegue alterá-lo. Conferir a mensagem de erro em caso de falha da API.
+
+Etapa 1 validada manualmente no navegador com a API local e H2 em memória. A verificação da API confirmou publicação, edição, consulta após novo login e rejeição da edição por outro vendedor. O tratamento de falha no formulário foi verificado com HTTP simulado. Os 16 testes do Seller passaram e o build do Angular concluiu.
+
+## Etapa 2 — Validar o catálogo da vitrine
+
+**GPT-6.2 Sol · esforço baixo**
+
+A vitrine já consome anúncios e categorias da API, filtra produtos `VENDA` com status `DISPONIVEL` e exibe carregamento, erro e lista vazia. Falta comprovar o fluxo com o Seller integrado.
+
+- [x] Usar a mesma API local para Seller e vitrine. Cadastrar e editar pelo Seller e verificar o anúncio na listagem, nos detalhes e no filtro de categoria da vitrine.
+- [x] Conferir carregamento, erro e lista vazia no fluxo existente. Corrigir somente divergências que impeçam o aceite, como endereço da API, filtros ou mapeamento.
+
+Etapa 2 validada no navegador com Seller e vitrine usando a mesma API local e H2 em memória. A publicação e a edição apareceram na listagem, no detalhe e nos filtros de categoria. Foram verificados o catálogo vazio, o carregamento e a recuperação após falhas simuladas de anúncios e categorias. O botão de tentar novamente no detalhe passou a consultar o ID da rota.
+
+## Etapa 3 — Preparar a interface de checkout
+
+**GPT-6.2 Sol · esforço médio**
+
+O detalhe do anúncio oferece envio de interesse. A ação de compra e o redirecionamento para o Checkout Pro estão pendentes.
+
+- [ ] Adicionar **Comprar** ao detalhe de um anúncio disponível. Reutilizar o login da vitrine e voltar ao produto após autenticar. Cada compra começa com um único anúncio e uma unidade. O backend identifica o comprador pela sessão, consulta o preço e cria o pedido.
+- [ ] Usar como referência de contrato `POST /api/pedidos/checkout` com `{ anuncioId }` e resposta `{ pedidoId, checkoutUrl }`. Desabilitar o botão enquanto a solicitação estiver em andamento, exibir falhas e redirecionar pela URL devolvida pela API. As credenciais do Checkout Pro ficam no backend.
+- [ ] Validar login, envio, erro e redirecionamento. Enquanto a API estiver pendente, usar resposta simulada isolada para validar o comportamento da interface e registrar essa condição. Validar o Checkout Pro com pagamento de teste na etapa 5.
+
+## Etapa 4 — Implementar a área de pedidos do comprador
+
+**GPT-6.2 Sol · esforço médio**
+
+O comprador tem a área de interesses em `/requests/sent`. A listagem e os detalhes de pedidos de compra estão pendentes.
+
+- [ ] Criar a área autenticada **Meus pedidos** na vitrine, com listagem e detalhe. Usar como referência `GET /api/pedidos/me` e `GET /api/pedidos/{id}`, com ID, identificação do produto, total e estado. O comprador vê apenas os próprios pedidos. Reutilizar os padrões de carregamento, lista vazia e erro da vitrine.
+- [ ] Usar `/pedidos/:id` como destino de retorno do checkout. Consultar o pedido na API ao abrir a página e oferecer atualização manual enquanto o pagamento estiver pendente. Exibir o estado confirmado pelo backend, como pendente, pago, recusado ou cancelado, conforme o contrato entregue.
+- [ ] Exibir os pedidos dos anúncios do vendedor na tela **Vendas** do Seller com login real, em uma lista somente leitura com produto, total e estado. Usar como referência `GET /api/pedidos/vendas`. As ações que simulam vendas ficam no modo demonstrativo.
+- [ ] Usar respostas simuladas isoladas para preparar as interfaces, se necessário. Para fechar a etapa, validar com a API de pedidos que comprador e vendedor consultam os registros permitidos e que o status exibido corresponde ao persistido.
+
+## Etapa 5 — Validar o fluxo e preparar a demonstração
+
+**GPT-6.2 Sol · esforço baixo**
+
+Há testes de regras do Seller e instruções de execução. O roteiro integrado com evidências do MVP ainda está pendente.
+
+- [ ] Preparar um roteiro reproduzível com a execução das aplicações, uma conta de vendedor, uma conta de comprador, uma categoria existente e um produto de teste cadastrado durante o roteiro.
+- [ ] Rodar as verificações existentes e testar formulários, navegação e falhas relevantes. No ambiente final, demonstrar com Oracle, API de pedidos e Mercado Pago em modo de teste a publicação do produto, a consulta na vitrine, o checkout e o status final em **Meus pedidos** e **Vendas**.
+- [ ] Registrar evidências da publicação persistida e do pagamento refletido nas duas interfaces. Na validação conjunta do backend, verificar que uma notificação repetida mantém o mesmo pedido e o estado correto.
+
+## Limite da revisão inicial
+
+Sete testes existentes de regras do Seller passaram. A revisão das integrações foi feita pelo código, sem executar as duas aplicações e a API juntas. A configuração local do backend usa MySQL e o README documenta TiDB no deploy. A entrega do Oracle continua com a dupla.
