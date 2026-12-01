@@ -43,9 +43,9 @@ export function money(cents: number): string {
 export function feeFor(totalCents: number): number {
   return Math.round(totalCents * DEMO_FEE_BPS / 10000);
 }
-export function centsFromPrice(price: number): number {
-  if (!Number.isFinite(price) || price <= 0 || price > 1000000) throw new Error('Informe um preço válido, maior que zero.');
-  if(Math.abs(price*100-Math.round(price*100))>0.000001) throw new Error('Use no máximo duas casas decimais.');
+export function centsFromPrice(price: number, maxPrice = 1000000): number {
+  if (!Number.isFinite(price) || price < 0.01 || price > maxPrice) throw new Error('Informe um preço válido, maior que zero.');
+  if(Math.abs(price-Math.round(price*100)/100)>0.00000001) throw new Error('Use no máximo duas casas decimais.');
   return Math.round(price * 100);
 }
 export function validateProduct(p: ProductInput): void {

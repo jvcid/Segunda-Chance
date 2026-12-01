@@ -36,12 +36,12 @@ export class SellerStore {
   private storageKey(){ return `${KEY}:${this.auth.session()?.sellerId || 'anonymous'}`; }
   reload(){
     const s=this.auth.session();
-    if(!s){this.products.set([]);this.sales.set([]);return;}
+    if(s?.mode!=='demo'){this.products.set([]);this.sales.set([]);return;}
     let parsed:{products:Product[],sales:Sale[]}|null=null;
     try {const value=localStorage.getItem(this.storageKey());if(value)parsed=JSON.parse(value)}catch{parsed=null}
     if(parsed && Array.isArray(parsed.products) && Array.isArray(parsed.sales)) {this.products.set(parsed.products);this.sales.set(parsed.sales);return;}
-    this.products.set(s.mode==='demo'?sampleProducts.map(x=>({...x})):[]);
-    this.sales.set(s.mode==='demo'?sampleSales.map(x=>({...x})):[]);
+    this.products.set(sampleProducts.map(x=>({...x})));
+    this.sales.set(sampleSales.map(x=>({...x})));
     this.save();
   }
   reset(){localStorage.removeItem(this.storageKey());this.reload();}

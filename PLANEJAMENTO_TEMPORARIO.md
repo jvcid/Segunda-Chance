@@ -18,9 +18,11 @@ O objetivo é demonstrar um vendedor publicando um produto, o comprador encontra
 
 O login, a consulta da identidade e a ativação do perfil de vendedor já chamam a API. O cadastro e a edição de produtos ainda usam `localStorage`, inclusive após login real. A API já oferece `GET /api/anuncios/me`, `POST /api/anuncios`, `PUT /api/anuncios/{id}` e `GET /api/categories`.
 
-- [ ] Reaproveitar o login e a tela de produtos do Seller. No modo com login real, listar os próprios anúncios, cadastrar e editar pela API. O formulário envia título, descrição, preço, ID da categoria escolhida e o tipo fixo `VENDA`. O backend já cria o anúncio como `DISPONIVEL`, então salvar um novo produto já o publica.
-- [ ] Manter SKU, estoque, tipo físico/software, rascunho e pausa no modo demonstrativo existente. O catálogo do modo com login real vem da API, inclusive ao abrir uma nova sessão.
-- [ ] Validar que um vendedor cadastra, consulta e edita um produto persistido e que outro vendedor não consegue alterá-lo. Conferir a mensagem de erro em caso de falha da API.
+- [x] Reaproveitar o login e a tela de produtos do Seller. No modo com login real, listar os próprios anúncios, cadastrar e editar pela API. O formulário envia título, descrição, preço, ID da categoria escolhida e o tipo fixo `VENDA`. O backend já cria o anúncio como `DISPONIVEL`, então salvar um novo produto já o publica.
+- [x] Manter SKU, estoque, tipo físico/software, rascunho e pausa no modo demonstrativo existente. O catálogo do modo com login real vem da API, inclusive ao abrir uma nova sessão.
+- [x] Validar que um vendedor cadastra, consulta e edita um produto persistido e que outro vendedor não consegue alterá-lo. Conferir a mensagem de erro em caso de falha da API.
+
+Etapa 1 validada manualmente no navegador com a API local e H2 em memória. A verificação da API confirmou publicação, edição, consulta após novo login e rejeição da edição por outro vendedor. O tratamento de falha no formulário foi verificado com HTTP simulado. Os 16 testes do Seller passaram e o build do Angular concluiu.
 
 ## Etapa 2 — Validar o catálogo da vitrine
 

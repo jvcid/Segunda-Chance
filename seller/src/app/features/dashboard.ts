@@ -1,10 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SellerAuth } from '../core/auth.service';
 import { SellerStore } from '../core/store';
 import { money } from '../core/models';
 @Component({selector:'sc-dashboard',imports:[RouterLink],templateUrl:'./dashboard.html'})
 export class Dashboard {
   readonly store=inject(SellerStore);
+  readonly demo=inject(SellerAuth).session()?.mode==='demo';
   readonly days=signal(30);
   readonly money=money;
   readonly salesPeriod=computed(()=>this.store.period(this.days()));

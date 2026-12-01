@@ -16,6 +16,7 @@ export class SellerAuth {
   readonly onboarding = signal(false);
   private token = '';
   private readonly http = inject(HttpClient);
+  authorizationHeaders() { return { Authorization: `Bearer ${this.token}` }; }
   private load(): SellerSession | null {
     try { const raw = sessionStorage.getItem(KEY); if(!raw)return null;const parsed=JSON.parse(raw) as SellerSession;return parsed.mode==='demo'?parsed:null; } catch { return null; }
   }
@@ -23,13 +24,13 @@ export class SellerAuth {
   async login(email: string, password: string): Promise<void> {
     const response = await firstValueFrom(this.http.post<LoginResponse>(`${API}/api/auth/login`,{email,password}));
     this.token=response.token;
-    const identity = await firstValueFrom(this.http.get<IdentityResponse>(`${API}/api/account/me`,{headers:{Authorization:`Bearer ${this.token}`}}));
+    const identity = await firstValueFrom(this.http.get<IdentityResponse>(`${API}/api/account/me`,{headers:this.authorizationHeaders()}));
     if (!identity.sellerId) { this.onboarding.set(true); return; }
     this.set({userId:identity.userId,buyerId:identity.buyerId,sellerId:identity.sellerId,storeName:identity.storeName || 'Minha loja',mode:'api'});
   }
   async createSeller(storeName: string): Promise<void> {
     if (!this.token) throw new Error('Faça login novamente.');
-    const identity = await firstValueFrom(this.http.post<IdentityResponse>(`${API}/api/account/seller`, {storeName}, {headers:{Authorization:`Bearer ${this.token}`}}));
+    const identity = await firstValueFrom(this.http.post<IdentityResponse>(`${API}/api/account/seller`, {storeName}, {headers:this.authorizationHeaders()}));
     if (!identity.sellerId) throw new Error('Não foi possível ativar a loja.');
     this.onboarding.set(false);
     this.set({userId:identity.userId,buyerId:identity.buyerId,sellerId:identity.sellerId,storeName:identity.storeName||storeName,mode:'api'});
