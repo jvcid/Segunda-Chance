@@ -1,0 +1,25 @@
+<div class="login-page">
+  <div class="login-illustration">
+    <a class="login-brand" href="http://localhost:4200"><img src="/brand/logo-white.png" alt="Segunda Chance" /></a>
+    <div class="login-pitch"><span class="label-light">SELLER CENTER</span><h1>Seu negócio, com<br>mais controle.</h1><p>Gerencie produtos, acompanhe pedidos e tome decisões com métricas claras em um só painel.</p><div class="pitch-metrics"><div><strong>Produtos</strong><span>Organização de catálogo</span></div><div><strong>Estoque</strong><span>Validações e controle</span></div><div><strong>Métricas</strong><span>Indicadores em tempo real</span></div></div></div>
+    <div class="login-ornament one"></div><div class="login-ornament two"></div>
+  </div>
+  <main class="login-panel">
+    <div class="login-panel-inner">
+      <div class="login-mobile-brand"><img src="/brand/logo-horizontal.png" alt="Segunda Chance" /></div>
+      <div class="pill">PORTAL DO VENDEDOR</div>
+      @if(auth.onboarding()) {
+        <h2>Ative sua loja</h2><p>Seu login foi validado. Cadastre o nome comercial para receber um Seller ID exclusivo.</p>
+        <form (ngSubmit)="activate()"><label for="store-name">Nome da loja</label><input id="store-name" name="store-name" [(ngModel)]="storeName" required minlength="3" maxlength="90" placeholder="Ex.: Minha Loja" /><button type="submit" class="primary full" [disabled]="busy()">{{busy()?'Ativando...':'Ativar conta de vendedor'}}</button></form>
+      } @else {
+        <h2>Bem-vindo de volta.</h2><p>Acesse com o mesmo e-mail e senha utilizados na vitrine do Segunda Chance.</p>
+        <form (ngSubmit)="login()"><label for="email">E-mail</label><input id="email" type="email" name="email" autocomplete="email" [(ngModel)]="email" placeholder="seu@email.com" required /><label for="pass">Senha</label><input id="pass" type="password" name="pass" [(ngModel)]="password" autocomplete="current-password" placeholder="Sua senha" required /><button type="submit" class="primary full" [disabled]="busy()">{{busy()?'Entrando...':'Entrar no Seller'}}</button></form>
+      }
+      @if(error()){<div class="alert error" role="alert">{{error()}}</div>}
+      <div class="login-divider"><span>ou acesse sem depender do backend</span></div>
+      <button type="button" class="demo-login" (click)="demo()">Iniciar demonstração do Seller <span>→</span></button>
+      <div class="demo-explain"><strong>Ambiente de demonstração</strong><p>Produtos, pedidos e pagamentos são simulados e persistidos somente neste navegador. A API não é utilizada para processar vendas.</p></div>
+    </div>
+    <p class="login-foot">Segunda Chance Seller · Plataforma de gestão comercial</p>
+  </main>
+</div>
