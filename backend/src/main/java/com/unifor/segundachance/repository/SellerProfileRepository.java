@@ -6,4 +6,5 @@ import java.util.Optional;
 
 public interface SellerProfileRepository extends JpaRepository<SellerProfile, Long> {
     Optional<SellerProfile> findByUserId(Integer userId);
+    boolean existsByUserId(Integer userId);
 }
