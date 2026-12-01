@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
+    private final AccountService accountService;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final UserRepository userRepository;
@@ -28,12 +29,14 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
 
     public AuthService(
+            AccountService accountService,
             AuthenticationManager authenticationManager,
             JwtService jwtService,
             UserRepository userRepository,
             RoleRepository roleRepository,
             PasswordEncoder passwordEncoder
     ) {
+        this.accountService = accountService;
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
@@ -63,6 +66,7 @@ public class AuthService {
         user.setRole(userRole);
 
         User saved = userRepository.save(user);
+        accountService.registerBuyer(saved);
 
         return new UserResponseDTO(
                 saved.getId(),
