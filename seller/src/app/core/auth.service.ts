@@ -2,13 +2,14 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface SellerSession { userId: number | null; buyerId: string | null; sellerId: string; storeName: string; mode: 'demo' | 'api'; }
 interface LoginResponse { token: string }
 interface IdentityResponse { userId: number; buyerId: string; sellerId: string | null; storeName: string | null; }
 const KEY='sc_seller_session_v2';
 const TOKEN='sc_seller_demo_jwt';
-const API='http://localhost:8080';
+const API=environment.apiUrl;
 @Injectable({providedIn:'root'})
 export class SellerAuth {
   readonly session = signal<SellerSession | null>(this.load());
