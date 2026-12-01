@@ -1,0 +1,68 @@
+<app-header />
+
+<main class="orders-page">
+  <h1>Meus pedidos</h1>
+  @if (isDetail) {
+    <a routerLink="/pedidos" class="back-link">Voltar aos pedidos</a>
+  }
+
+  @let current = view();
+  @switch (current.kind) {
+    @case ('loading') {
+      <p class="state-card" role="status">Carregando pedidos...</p>
+    }
+    @case ('error') {
+      <section class="state-card">
+        <p role="alert">Não foi possível carregar os pedidos.</p>
+        <button type="button" class="button" (click)="refresh()">Tentar novamente</button>
+      </section>
+    }
+    @case ('unavailable') {
+      <section class="state-card">
+        <p>Este pedido não está disponível.</p>
+      </section>
+    }
+    @case ('list') {
+      @if (current.orders.length === 0) {
+        <section class="state-card">
+          <p>Você ainda não tem pedidos.</p>
+          <a routerLink="/ads" class="button">Explorar anúncios</a>
+        </section>
+      } @else {
+        <ul class="orders-list">
+          @for (order of current.orders; track order.id) {
+            <li>
+              <a [routerLink]="['/pedidos', order.id]" class="order-card">
+                <div>
+                  <span class="order-number">Pedido #{{ order.id }}</span>
+                  <h2>{{ order.anuncioTitulo }}</h2>
+                </div>
+                <div class="order-summary">
+                  <strong>{{ formatTotal(order.total) }}</strong>
+                  <span>{{ statusLabel(order.status) }}</span>
+                </div>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+    @case ('detail') {
+      <section class="order-card">
+        <div>
+          <span class="order-number">Pedido #{{ current.order.id }}</span>
+          <h2>{{ current.order.anuncioTitulo }}</h2>
+        </div>
+        <dl class="order-summary">
+          <dt>Total</dt>
+          <dd>{{ formatTotal(current.order.total) }}</dd>
+          <dt>Status</dt>
+          <dd>{{ statusLabel(current.order.status) }}</dd>
+        </dl>
+        @if (current.order.status === 'PENDENTE') {
+          <button type="button" class="button" (click)="refresh()">Atualizar status</button>
+        }
+      </section>
+    }
+  }
+</main>
