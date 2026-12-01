@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {canTransition,centsFromPrice,feeFor,money,validateProduct} from '../src/app/core/models.ts';
+const valid={sku:'ABC-001',title:'Monitor seminovo',description:'Produto em bom estado e pronto para uso.',kind:'PHYSICAL',category:'Eletrônicos',priceCents:45000,stock:3,status:'PUBLISHED'};
+test('converte valores monetários em centavos',()=>{assert.equal(centsFromPrice(150.99),15099);assert.equal(money(15099).replace(/\s/g,' '),'R$ 150,99');});
+test('impede preço zero, negativo ou inválido',()=>{for(const price of [0,-1,Infinity,NaN]) assert.throws(()=>centsFromPrice(price));});
+test('taxa de demonstração é 5%, arredondada em centavos',()=>{assert.equal(feeFor(30000),1500);assert.equal(feeFor(99),5);});
+test('publicação exige estoque e informações válidas',()=>{assert.doesNotThrow(()=>validateProduct(valid));assert.throws(()=>validateProduct({...valid,stock:0}),/estoque/);assert.throws(()=>validateProduct({...valid,priceCents:0}),/Preço/);});
+test('não aceita estoque negativo ou fracionado',()=>{assert.throws(()=>validateProduct({...valid,stock:-1}));assert.throws(()=>validateProduct({...valid,stock:2.5}));});
+test('impede pedido pago ou cancelado de ser reconfirmado',()=>{assert.equal(canTransition('PENDING','PAID'),true);assert.equal(canTransition('PENDING','CANCELLED'),true);assert.equal(canTransition('PAID','PAID'),false);assert.equal(canTransition('CANCELLED','PAID'),false);assert.equal(canTransition('PAID','CANCELLED'),false);});
+test('impede título e SKU incompletos ou duplicações textuais inválidas',()=>{assert.throws(()=>validateProduct({...valid,title:'a'}));assert.throws(()=>validateProduct({...valid,sku:'x'}));assert.throws(()=>validateProduct({...valid,description:'curta'}));});
