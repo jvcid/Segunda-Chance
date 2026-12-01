@@ -17,8 +17,8 @@ Acesse `http://localhost:4201`. A aplicação disponibiliza **Entrar no Seller**
 ## Funcionalidades
 
 - Dashboard com receita bruta e líquida estimada, ticket médio, pedidos e gráficos filtrados por período.
-- Cadastro e edição de produtos físicos e digitais, SKU exclusivo, preço e estoque válidos.
-- Publicação local, pausa e gestão de produtos.
+- Com login real, a tela **Produtos** lista os anúncios do vendedor e permite publicar e editar usando as categorias da API.
+- No modo demonstrativo, o catálogo usa armazenamento local e oferece SKU, tipo físico ou digital, estoque, rascunho e pausa.
 - Pedidos **simulados** com Buyer ID no formato `B-000001`, reserva de estoque e transições válidas.
 - Visão financeira com taxas ilustrativas de 5%, sem qualquer processamento real de pagamento.
 - Configurações e identificação do perfil de vendedor.
@@ -30,6 +30,6 @@ O usuário cria a conta no frontend público (`http://localhost:4200/register`) 
 
 ## Limitações
 
-**O cadastro, login e Seller ID reais exigem backend e banco configurados.** Produtos, estoque, métricas e pedidos exibidos no Seller são dados **locais demonstrativos**, inclusive após login real, e ainda não são sincronizados com a vitrine. O estado comercial é guardado em `localStorage`, por identificador de vendedor, e não constitui persistência de produção. O modo de demonstração não autentica usuários reais. Não há pagamento real, entrega de licença digital, integração com Oracle ou integração externa implementada.
+**O cadastro, login, Seller ID e catálogo reais exigem backend e banco configurados.** A publicação também exige uma categoria cadastrada no backend. Os produtos publicados ficam vinculados à conta do vendedor e voltam a aparecer em **Produtos** após um novo login. Os dados do modo demonstrativo são guardados em `localStorage`. Pedidos e indicadores financeiros ainda dependem da integração de vendas.
 
-O endereço da API é definido em `src/app/core/auth.service.ts` (`http://localhost:8080`). Configure uma URL de ambiente apropriada antes de qualquer deploy. As validações do frontend deverão ser repetidas no futuro serviço de comércio, em transações no servidor.
+O endereço da API é definido em `src/environments/` (`http://localhost:8080`). Configure uma URL de ambiente apropriada antes de qualquer deploy.

@@ -30,7 +30,7 @@
 
         <p>Tente novamente em alguns instantes.</p>
 
-        <button type="button" (click)="loadAd(ad()?.id ?? 0)">Tentar novamente</button>
+        <button type="button" (click)="loadAd()">Tentar novamente</button>
       </div>
     } @else if (ad(); as currentAd) {
       <section class="details-grid">
