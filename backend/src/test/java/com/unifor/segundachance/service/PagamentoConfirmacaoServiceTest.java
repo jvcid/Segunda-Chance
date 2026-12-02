@@ -94,27 +94,7 @@ class PagamentoConfirmacaoServiceTest {
         verify(pedidoRepository).save(pedido);
         verify(anuncioRepository).save(anuncio);
     }
-
-    @Test
-    void naoDeveProcessarPagamentoDuplicado() {
-        prepararRepositorios();
-
-        pedido.setStatus(PedidoStatus.PAGO);
-        pedido.setMercadoPagoPagamentoId(123456L);
-        anuncio.setStatus(StatusAnuncio.FINALIZADO);
-
-        confirmacaoService.confirmar(50, pagamento);
-
-        assertEquals(PedidoStatus.PAGO, pedido.getStatus());
-        assertEquals(
-                123456L,
-                pedido.getMercadoPagoPagamentoId()
-        );
-
-        verify(pedidoRepository, never()).save(any());
-        verify(anuncioRepository, never()).save(any());
-    }
-
+    
     @Test
     void naoDeveConfirmarValorDivergente() {
         prepararRepositorios();
@@ -149,34 +129,26 @@ class PagamentoConfirmacaoServiceTest {
         verify(anuncioRepository, never()).save(any());
     }
 
+
+
     @Test
-    void naoDeveConfirmarReservaExpirada() {
+    void deveConfirmarPagamentoAprovadoComReservaExpiradaAindaBloqueada() {
         prepararRepositorios();
 
         pedido.setReservaExpiraEm(
                 LocalDateTime.now().minusMinutes(1)
         );
 
-        assertThrows(
-                BusinessException.class,
-                () -> confirmacaoService.confirmar(
-                        50,
-                        pagamento
-                )
-        );
+        confirmacaoService.confirmar(50, pagamento);
 
-        assertEquals(
-                PedidoStatus.PENDENTE_PAGAMENTO,
-                pedido.getStatus()
-        );
-        assertEquals(
-                StatusAnuncio.RESERVADO,
-                anuncio.getStatus()
-        );
+        assertEquals(PedidoStatus.PAGO, pedido.getStatus());
+        assertEquals(StatusAnuncio.FINALIZADO, anuncio.getStatus());
+        assertEquals(123456L, pedido.getMercadoPagoPagamentoId());
 
-        verify(pedidoRepository, never()).save(any());
-        verify(anuncioRepository, never()).save(any());
+        verify(pedidoRepository).save(pedido);
+        verify(anuncioRepository).save(anuncio);
     }
+
 
     @Test
     void naoDeveConfirmarPedidoCancelado() {

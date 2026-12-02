@@ -1,3 +1,4 @@
+
 package com.unifor.segundachance.service;
 
 import com.unifor.segundachance.dto.response.PagamentoConsultadoDTO;
@@ -10,8 +11,6 @@ import com.unifor.segundachance.repository.AnuncioRepository;
 import com.unifor.segundachance.repository.PedidoRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
 
 @Service
 public class PagamentoConfirmacaoService {
@@ -29,6 +28,7 @@ public class PagamentoConfirmacaoService {
 
     @Transactional
     public void confirmar(Integer pedidoId, PagamentoConsultadoDTO pagamento) {
+
         Pedido referencia = pedidoRepository.findById(pedidoId)
                 .orElseThrow(() -> new BusinessException("Pedido não encontrado"));
 
@@ -70,11 +70,13 @@ public class PagamentoConfirmacaoService {
             throw new BusinessException("Pagamento já associado a outro pedido");
         }
 
+        // Idempotência: não processar novamente um pagamento confirmado.
         if (pedido.getStatus() == PedidoStatus.PAGO) {
             if (pagamento.pagamentoId().equals(pedido.getMercadoPagoPagamentoId())
                     && anuncio.getStatus() == StatusAnuncio.FINALIZADO) {
                 return;
             }
+
             throw new BusinessException("Pedido já pago com informações divergentes");
         }
 
@@ -86,9 +88,10 @@ public class PagamentoConfirmacaoService {
             throw new BusinessException("Anúncio não está reservado");
         }
 
-        if (pedido.getReservaExpiraEm() == null
-                || !pedido.getReservaExpiraEm().isAfter(LocalDateTime.now())) {
-            throw new BusinessException("Prazo da reserva expirado");
+        // Permite conciliar uma confirmação tardia enquanto
+        // a reserva ainda pertence ao pedido e não foi liberada.
+        if (pedido.getReservaExpiraEm() == null) {
+            throw new BusinessException("Pedido sem prazo de reserva");
         }
 
         pedido.setMercadoPagoPagamentoId(pagamento.pagamentoId());
