@@ -103,6 +103,11 @@ public class SecurityConfig {
                                 "/api/categories/*"
                         ).permitAll()
 
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/webhooks/mercadopago"
+                        ).permitAll()
+
                         //permições de ADMIN
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
