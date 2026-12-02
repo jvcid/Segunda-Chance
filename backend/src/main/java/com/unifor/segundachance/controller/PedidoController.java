@@ -29,6 +29,10 @@ public class PedidoController {
         this.checkoutService = checkoutService;
     }
 
+    @GetMapping("/vendas")
+    public List<PedidoResponseDTO> minhasVendas() {
+        return pedidoService.listarMinhasVendas();
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
