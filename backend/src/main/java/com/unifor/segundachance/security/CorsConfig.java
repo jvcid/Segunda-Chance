@@ -19,7 +19,8 @@ public class CorsConfig {
         configuration.setAllowedOriginPatterns(
                 List.of(
                         "http://localhost:*",
-                        "https://segunda-chance-flax.vercel.app"
+                        "https://segunda-chance-flax.vercel.app",
+                        "https://segunda-chance-43o7.vercel.app"
                 )
         );
 
