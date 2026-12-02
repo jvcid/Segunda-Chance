@@ -67,11 +67,15 @@ Etapa 4 concluída. O usuário confirmou a validação com a API real de pedidos
 
 **GPT-6.2 Sol · esforço baixo**
 
-Há testes de regras do Seller e instruções de execução. O roteiro integrado com evidências do MVP ainda está pendente.
+O [roteiro da demonstração](ROTEIRO_DEMONSTRACAO.md) reúne a preparação do ambiente, a compra de teste e as evidências esperadas.
 
-- [ ] Preparar um roteiro reproduzível com a execução das aplicações, uma conta de vendedor, uma conta de comprador, uma categoria existente e um produto de teste cadastrado durante o roteiro.
+- [x] Preparar um roteiro reproduzível com a execução das aplicações, uma conta de vendedor, uma conta de comprador, uma categoria existente e um produto de teste cadastrado durante o roteiro.
 - [ ] Rodar as verificações existentes e testar formulários, navegação e falhas relevantes. No ambiente final, demonstrar com Oracle, API de pedidos e Mercado Pago em modo de teste a publicação do produto, a consulta na vitrine, o checkout e o status final em **Meus pedidos** e **Vendas**.
 - [ ] Registrar evidências da publicação persistida e do pagamento refletido nas duas interfaces. Na validação conjunta do backend, verificar que uma notificação repetida mantém o mesmo pedido e o estado correto.
+
+Ensaio local registrado em 01/12/2026. O anúncio de teste `#1`, **Livro de teste MVP**, permaneceu disponível por R$ 19,90 na API com H2, no Seller após novo login e no detalhe da vitrine. O teste de navegador conferiu o cadastro com confirmação de senha inválida, preço inválido, filtro de categoria, retorno do login e erro de checkout no backend local. Os cenários de pedidos e vendas foram reexecutados com respostas HTTP simuladas, incluindo falha, nova tentativa e atualização do status.
+
+Os dois builds Angular e os 16 testes do Seller passaram. A vitrine não possui alvo de testes Angular. A suíte Maven ficou bloqueada pela dependência incompleta do Surefire no cache e pela indisponibilidade do Maven Central nesta sessão. Para concluir, falta executar o roteiro na homologação com Oracle e Mercado Pago, capturar a publicação e o pagamento nas duas interfaces e conferir a reentrega da notificação com a dupla.
 
 ## Limite da revisão inicial
 
