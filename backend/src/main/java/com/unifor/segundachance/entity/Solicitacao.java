@@ -30,7 +30,8 @@ public class Solicitacao {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(name = "mensagem", columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "mensagem")
     private String mensagem;
 
     @Enumerated(EnumType.STRING)

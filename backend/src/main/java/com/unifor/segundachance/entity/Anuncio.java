@@ -21,7 +21,8 @@ public class Anuncio {
     @Column(name = "titulo", nullable = false, length = 100)
     private String titulo;
 
-    @Column(name = "descricao", nullable = false, columnDefinition = "TEXT")
+    @Lob
+    @Column(name = "descricao", nullable = false)
     private String descricao;
 
     @Enumerated(EnumType.STRING)
