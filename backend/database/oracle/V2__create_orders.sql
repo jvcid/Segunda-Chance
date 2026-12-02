@@ -12,6 +12,8 @@ CREATE TABLE pedidos (
 
     created_at TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
     updated_at TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
+    reserva_expira_em TIMESTAMP,
+    mercadopago_preference_id VARCHAR2(255),
 
     CONSTRAINT fk_pedido_anuncio
         FOREIGN KEY (anuncio_id)

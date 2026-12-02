@@ -31,6 +31,15 @@ public class Pedido {
     @Column(name = "valor_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorTotal;
 
+    @Column(name = "reserva_expira_em")
+    private LocalDateTime reservaExpiraEm;
+
+    @Column(name = "mercadopago_preference_id", length = 255)
+    private String mercadoPagoPreferenceId;
+
+    @Column(name = "mercadopago_pagamento_id", unique = true)
+    private Long mercadoPagoPagamentoId;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 24)
     private PedidoStatus status = PedidoStatus.PENDENTE_PAGAMENTO;
@@ -76,8 +85,20 @@ public class Pedido {
         return anuncio;
     }
 
+    public LocalDateTime getReservaExpiraEm() {
+        return reservaExpiraEm;
+    }
+
+    public Long getMercadoPagoPagamentoId() {
+        return mercadoPagoPagamentoId;
+    }
+
     public void setAnuncio(Anuncio anuncio) {
         this.anuncio = anuncio;
+    }
+
+    public String getMercadoPagoPreferenceId() {
+        return mercadoPagoPreferenceId;
     }
 
     public User getComprador() {
@@ -104,8 +125,16 @@ public class Pedido {
         this.valorTotal = valorTotal;
     }
 
+    public void setReservaExpiraEm(LocalDateTime reservaExpiraEm) {
+        this.reservaExpiraEm = reservaExpiraEm;
+    }
+
     public PedidoStatus getStatus() {
         return status;
+    }
+
+    public void setMercadoPagoPreferenceId(String mercadoPagoPreferenceId) {
+        this.mercadoPagoPreferenceId = mercadoPagoPreferenceId;
     }
 
     public void setStatus(PedidoStatus status) {
@@ -114,6 +143,10 @@ public class Pedido {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setMercadoPagoPagamentoId(Long mercadoPagoPagamentoId) {
+        this.mercadoPagoPagamentoId = mercadoPagoPagamentoId;
     }
 
     public LocalDateTime getUpdatedAt() {

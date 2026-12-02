@@ -32,6 +32,18 @@ public class Anuncio {
     @Column(name = "preco", precision = 10, scale = 2)
     private BigDecimal preco;
 
+    @Column(name = "mercadopago_pagamento_id", unique = true)
+    private Long mercadoPagoPagamentoId;
+
+    public Long getMercadoPagoPagamentoId() {
+        return mercadoPagoPagamentoId;
+    }
+
+    public void setMercadoPagoPagamentoId(Long mercadoPagoPagamentoId) {
+        this.mercadoPagoPagamentoId = mercadoPagoPagamentoId;
+    }
+
+
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
     private StatusAnuncio status;

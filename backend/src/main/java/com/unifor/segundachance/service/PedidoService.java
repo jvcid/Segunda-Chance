@@ -15,6 +15,7 @@ import com.unifor.segundachance.repository.PedidoRepository;
 import com.unifor.segundachance.security.AuthenticatedUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -36,6 +37,7 @@ public class PedidoService {
         this.authenticatedUserService = authenticatedUserService;
     }
 
+
     @Transactional
     public PedidoResponseDTO criarPedido(Integer anuncioId) {
 
@@ -48,7 +50,8 @@ public class PedidoService {
             );
         }
 
-        Anuncio anuncio = anuncioRepository.findById(anuncioId)
+        Anuncio anuncio = anuncioRepository
+                .findWithLockById(anuncioId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Anúncio não encontrado"
@@ -93,11 +96,20 @@ public class PedidoService {
         }
 
         Pedido pedido = new Pedido();
+
         pedido.setAnuncio(anuncio);
         pedido.setComprador(comprador);
         pedido.setVendedor(vendedor);
         pedido.setValorTotal(preco);
         pedido.setStatus(PedidoStatus.PENDENTE_PAGAMENTO);
+
+        pedido.setReservaExpiraEm(
+                LocalDateTime.now().plusMinutes(15)
+        );
+
+        anuncio.setStatus(StatusAnuncio.RESERVADO);
+
+        anuncioRepository.save(anuncio);
 
         Pedido salvo = pedidoRepository.save(pedido);
 
@@ -171,4 +183,83 @@ public class PedidoService {
                 pedido.getUpdatedAt()
         );
     }
+
+
+    @Transactional(readOnly = true)
+    public Pedido buscarPedidoParaCheckout(Integer pedidoId) {
+
+        User comprador =
+                authenticatedUserService.getAuthenticatedUser();
+
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Pedido não encontrado"
+                        )
+                );
+
+        if (!pedido.getComprador().getId()
+                .equals(comprador.getId())) {
+            throw new ResourceNotFoundException(
+                    "Pedido não encontrado"
+            );
+        }
+
+        if (pedido.getStatus() != PedidoStatus.PENDENTE_PAGAMENTO) {
+            throw new BusinessException(
+                    "O pedido não está pendente de pagamento"
+            );
+        }
+
+        // Inicializa os dados necessários dentro da transação.
+        pedido.getAnuncio().getTitulo();
+
+        return pedido;
+    }
+
+    @Transactional
+    public void associarPreferencia(
+            Integer pedidoId,
+            String preferenceId
+    ) {
+        User comprador =
+                authenticatedUserService.getAuthenticatedUser();
+
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Pedido não encontrado"
+                        )
+                );
+
+        if (!pedido.getComprador().getId()
+                .equals(comprador.getId())) {
+            throw new ResourceNotFoundException(
+                    "Pedido não encontrado"
+            );
+        }
+
+        if (pedido.getStatus() != PedidoStatus.PENDENTE_PAGAMENTO) {
+            throw new BusinessException(
+                    "O pedido não está pendente de pagamento"
+            );
+        }
+
+        if (preferenceId == null || preferenceId.isBlank()) {
+            throw new BusinessException(
+                    "Identificador de preferência inválido"
+            );
+        }
+
+        if (pedido.getMercadoPagoPreferenceId() != null) {
+            throw new BusinessException(
+                    "O pedido já possui uma preferência"
+            );
+        }
+
+        pedido.setMercadoPagoPreferenceId(preferenceId);
+
+        pedidoRepository.save(pedido);
+    }
+
 }

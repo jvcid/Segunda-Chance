@@ -4,7 +4,8 @@ package com.unifor.segundachance.controller;
 import com.unifor.segundachance.dto.request.PedidoRequestDTO;
 import com.unifor.segundachance.dto.response.PedidoResponseDTO;
 import com.unifor.segundachance.service.PedidoService;
-
+import com.unifor.segundachance.dto.response.CheckoutResponseDTO;
+import com.unifor.segundachance.service.CheckoutService;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -16,11 +17,18 @@ import java.util.List;
 @RequestMapping("/api/pedidos")
 public class PedidoController {
 
-    private final PedidoService pedidoService;
 
-    public PedidoController(PedidoService pedidoService) {
+    private final PedidoService pedidoService;
+    private final CheckoutService checkoutService;
+
+    public PedidoController(
+            PedidoService pedidoService,
+            CheckoutService checkoutService
+    ) {
         this.pedidoService = pedidoService;
+        this.checkoutService = checkoutService;
     }
+
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -29,6 +37,17 @@ public class PedidoController {
     ) {
         return pedidoService.criarPedido(request.anuncioId());
     }
+
+
+    @PostMapping("/checkout")
+    public CheckoutResponseDTO iniciarCheckout(
+            @Valid @RequestBody PedidoRequestDTO request
+    ) {
+        return checkoutService.iniciarCheckout(
+                request.anuncioId()
+        );
+    }
+
 
     @GetMapping("/me")
     public List<PedidoResponseDTO> minhasCompras() {

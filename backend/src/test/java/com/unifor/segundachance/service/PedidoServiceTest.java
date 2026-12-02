@@ -17,11 +17,13 @@ import com.unifor.segundachance.security.AuthenticatedUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -69,29 +71,79 @@ class PedidoServiceTest {
         when(authenticatedUserService.getAuthenticatedUser())
                 .thenReturn(comprador);
 
-        when(anuncioRepository.findById(10))
+        when(anuncioRepository.findWithLockById(10))
                 .thenReturn(Optional.of(anuncio));
 
         when(pedidoRepository.save(any(Pedido.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
+        LocalDateTime antes = LocalDateTime.now();
+
         PedidoResponseDTO resultado =
                 pedidoService.criarPedido(10);
 
+        LocalDateTime depois = LocalDateTime.now();
+
         assertNotNull(resultado);
+
         assertEquals(
                 new BigDecimal("75.00"),
                 resultado.total()
         );
+
         assertEquals(
                 PedidoStatus.PENDENTE_PAGAMENTO,
                 resultado.status()
         );
+
         assertEquals(10, resultado.anuncioId());
         assertEquals(1, resultado.compradorId());
         assertEquals(2, resultado.vendedorId());
 
-        verify(pedidoRepository).save(any(Pedido.class));
+        assertEquals(
+                StatusAnuncio.RESERVADO,
+                anuncio.getStatus()
+        );
+
+        verify(anuncioRepository)
+                .findWithLockById(10);
+
+        verify(anuncioRepository)
+                .save(anuncio);
+
+        ArgumentCaptor<Pedido> pedidoCaptor =
+                ArgumentCaptor.forClass(Pedido.class);
+
+        verify(pedidoRepository)
+                .save(pedidoCaptor.capture());
+
+        Pedido pedidoSalvo = pedidoCaptor.getValue();
+
+        assertEquals(
+                PedidoStatus.PENDENTE_PAGAMENTO,
+                pedidoSalvo.getStatus()
+        );
+
+        assertEquals(
+                new BigDecimal("75.00"),
+                pedidoSalvo.getValorTotal()
+        );
+
+        assertSame(comprador, pedidoSalvo.getComprador());
+        assertSame(vendedor, pedidoSalvo.getVendedor());
+        assertSame(anuncio, pedidoSalvo.getAnuncio());
+
+        assertNotNull(pedidoSalvo.getReservaExpiraEm());
+
+        assertFalse(
+                pedidoSalvo.getReservaExpiraEm()
+                        .isBefore(antes.plusMinutes(15))
+        );
+
+        assertFalse(
+                pedidoSalvo.getReservaExpiraEm()
+                        .isAfter(depois.plusMinutes(15))
+        );
     }
 
     @Test
@@ -101,13 +153,16 @@ class PedidoServiceTest {
         when(authenticatedUserService.getAuthenticatedUser())
                 .thenReturn(comprador);
 
-        when(anuncioRepository.findById(10))
+        when(anuncioRepository.findWithLockById(10))
                 .thenReturn(Optional.of(anuncio));
 
         assertThrows(
                 BusinessException.class,
                 () -> pedidoService.criarPedido(10)
         );
+
+        verify(anuncioRepository, never())
+                .save(any(Anuncio.class));
 
         verify(pedidoRepository, never())
                 .save(any(Pedido.class));
@@ -120,13 +175,16 @@ class PedidoServiceTest {
         when(authenticatedUserService.getAuthenticatedUser())
                 .thenReturn(comprador);
 
-        when(anuncioRepository.findById(10))
+        when(anuncioRepository.findWithLockById(10))
                 .thenReturn(Optional.of(anuncio));
 
         assertThrows(
                 BusinessException.class,
                 () -> pedidoService.criarPedido(10)
         );
+
+        verify(anuncioRepository, never())
+                .save(any(Anuncio.class));
 
         verify(pedidoRepository, never())
                 .save(any(Pedido.class));
@@ -145,6 +203,7 @@ class PedidoServiceTest {
         );
 
         verifyNoInteractions(anuncioRepository);
+
         verify(pedidoRepository, never())
                 .save(any(Pedido.class));
     }

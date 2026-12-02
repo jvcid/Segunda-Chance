@@ -1,4 +1,5 @@
 ﻿export const environment = {
-  production: false,
-  apiUrl: 'http://localhost:8080'
-} as const;
+  production: true,
+  sellerUrl: 'https://segunda-chance-43o7.vercel.app',
+  apiUrl: 'https://segunda-chance-api.onrender.com',
+};
