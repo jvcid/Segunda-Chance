@@ -39,11 +39,13 @@ Etapa 2 validada no navegador com Seller e vitrine usando a mesma API local e H2
 
 **GPT-6.2 Sol · esforço médio**
 
-O detalhe do anúncio oferece envio de interesse. A ação de compra e o redirecionamento para o Checkout Pro estão pendentes.
+O detalhe do anúncio oferece envio de interesse e compra para produtos disponíveis. A interface de compra usa o contrato de referência enquanto o endpoint de checkout está pendente.
 
-- [ ] Adicionar **Comprar** ao detalhe de um anúncio disponível. Reutilizar o login da vitrine e voltar ao produto após autenticar. Cada compra começa com um único anúncio e uma unidade. O backend identifica o comprador pela sessão, consulta o preço e cria o pedido.
-- [ ] Usar como referência de contrato `POST /api/pedidos/checkout` com `{ anuncioId }` e resposta `{ pedidoId, checkoutUrl }`. Desabilitar o botão enquanto a solicitação estiver em andamento, exibir falhas e redirecionar pela URL devolvida pela API. As credenciais do Checkout Pro ficam no backend.
-- [ ] Validar login, envio, erro e redirecionamento. Enquanto a API estiver pendente, usar resposta simulada isolada para validar o comportamento da interface e registrar essa condição. Validar o Checkout Pro com pagamento de teste na etapa 5.
+- [x] Adicionar **Comprar** ao detalhe de um anúncio disponível. Reutilizar o login da vitrine e voltar ao produto após autenticar. Cada compra começa com um único anúncio e uma unidade. O backend identifica o comprador pela sessão, consulta o preço e cria o pedido.
+- [x] Usar como referência de contrato `POST /api/pedidos/checkout` com `{ anuncioId }` e resposta `{ pedidoId, checkoutUrl }`. Desabilitar o botão enquanto a solicitação estiver em andamento, exibir falhas e redirecionar pela URL devolvida pela API. As credenciais do Checkout Pro ficam no backend.
+- [x] Validar login, envio, erro e redirecionamento. Enquanto a API estiver pendente, usar resposta simulada isolada para validar o comportamento da interface e registrar essa condição. Validar o Checkout Pro com pagamento de teste na etapa 5.
+
+Etapa 3 validada no navegador com catálogo e login da API local em H2. As respostas do checkout foram simuladas durante o teste. Foram verificados o retorno ao anúncio após o login, o envio de um único POST autenticado durante o clique duplo, as falhas de checkout, a nova autenticação após HTTP 401 e o redirecionamento pela URL retornada. O build da vitrine passou. A integração com o endpoint real e o pagamento de teste ficam para a etapa 5.
 
 ## Etapa 4 — Implementar a área de pedidos do comprador
 

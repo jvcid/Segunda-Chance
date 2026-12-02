@@ -91,13 +91,33 @@
             </strong>
           </div>
 
-          <!-- BOTÃO DE INTERESSE -->
+          @if (currentAd.status === 'DISPONIVEL') {
+            <button
+              type="button"
+              class="buy-button"
+              [disabled]="isStartingCheckout()"
+              (click)="buy()"
+            >
+              {{ isStartingCheckout() ? 'Iniciando checkout...' : 'Comprar' }}
+            </button>
+
+            @if (checkoutError()) {
+              <div class="request-error" role="alert">{{ checkoutError() }}</div>
+            }
+          }
+
           <button type="button" class="interest-button" (click)="requestItem()">
             Tenho interesse neste produto
           </button>
 
           @if (!isLoggedIn()) {
-            <p class="login-note">Você precisará entrar na sua conta para demonstrar interesse.</p>
+            <p class="login-note">
+              @if (currentAd.status === 'DISPONIVEL') {
+                Entre na sua conta para comprar ou demonstrar interesse.
+              } @else {
+                Você precisará entrar na sua conta para demonstrar interesse.
+              }
+            </p>
           }
 
           <!-- SUCESSO -->
