@@ -1,3 +1,4 @@
+@if (demo) {
 <div class="page-head"><div><span class="eyebrow">MOVIMENTAÇÃO COMERCIAL</span><h1>Gerenciar vendas</h1><p>Acompanhe pedidos, valide transições e mantenha o controle de estoque.</p></div><button type="button" class="primary" (click)="create()">+ Simular pedido</button></div>
 <div class="notice demo-notice"><strong>Pagamentos simulados</strong><span>“Confirmar” não consulta nenhum gateway e não representa recebimento financeiro real.</span></div>
 @if(notice()){<div class="alert success" role="status">{{notice()}}</div>}
@@ -5,3 +6,41 @@
 <div class="inventory-overview"><div><span>Pedidos registrados</span><strong>{{store.sales().length}}</strong></div><div><span>Concluídos</span><strong>{{store.paid().length}}</strong></div><div><span>Pendentes</span><strong>{{store.pending()}}</strong></div></div>
 <section class="panel"><div class="table-toolbar"><strong>Pedidos</strong><select aria-label="Filtrar pedidos por status" [ngModel]="status()" (ngModelChange)="status.set($event)"><option value="ALL">Todos os pedidos</option><option value="PENDING">Pendentes</option><option value="PAID">Concluídos</option><option value="CANCELLED">Cancelados</option></select></div><div class="table-scroll"><table><thead><tr><th>Pedido / Data</th><th>Comprador</th><th>Produto</th><th>Quantidade</th><th>Total</th><th>Status</th><th>Ações</th></tr></thead><tbody>@for(sale of visible();track sale.id){<tr><td><strong class="mono">{{sale.id}}</strong><small class="block muted">{{sale.createdAt.slice(0,10)}}</small></td><td class="mono">{{sale.buyerId}}</td><td>{{sale.productName}}</td><td>{{sale.quantity}}</td><td class="nowrap">{{money(sale.totalCents)}}</td><td><span class="status-tag" [class.paid]="sale.status==='PAID'" [class.pending]="sale.status==='PENDING'">{{sale.status==='PAID'?'Concluído':sale.status==='PENDING'?'Pendente':'Cancelado'}}</span></td><td>@if(sale.status==='PENDING'){<div class="row-actions"><button type="button" (click)="transition(sale.id,'PAID')">Confirmar (demo)</button><button type="button" class="danger-text" (click)="transition(sale.id,'CANCELLED')">Cancelar</button></div>} @else {<span class="muted">Finalizado</span>}</td></tr>} @empty{<tr><td colspan="7"><div class="empty">Nenhum pedido encontrado.</div></td></tr>}</tbody></table></div></section>
 @if(showForm()){<div class="dialog-backdrop" (click)="showForm.set(false)"><section class="dialog" role="dialog" aria-modal="true" aria-label="Simulação de pedido" (click)="$event.stopPropagation()"><div class="dialog-head"><div><span class="eyebrow">VENDA SIMULADA</span><h2>Registrar um pedido</h2></div><button class="icon-button" type="button" (click)="showForm.set(false)">✕</button></div><p class="muted">A quantidade é reservada imediatamente. A venda só entra no faturamento quando for marcada como concluída.</p><form (ngSubmit)="save()" class="form-grid"><div class="field full"><label for="buyer-id">Buyer ID do comprador</label><input id="buyer-id" name="buyer" [(ngModel)]="buyerId" pattern="B-[0-9]{6,}" required placeholder="B-000001" /></div><div class="field full"><label for="product-id">Produto publicado</label><select id="product-id" name="product" [(ngModel)]="productId" required><option value="">Selecione um produto</option>@for(product of store.products();track product.id){@if(product.status==='PUBLISHED'&&product.stock>0){<option [value]="product.id">{{product.title}} · {{money(product.priceCents)}} · {{product.stock}} un.</option>}}</select></div><div class="field full"><label for="quantity">Quantidade</label><input id="quantity" name="quantity" type="number" min="1" step="1" [(ngModel)]="quantity" required /></div>@if(error()){<div class="alert error full" role="alert">{{error()}}</div>}<div class="dialog-actions full"><button type="button" class="secondary" (click)="showForm.set(false)">Cancelar</button><button type="submit" class="primary">Registrar pedido de teste</button></div></form></section></div>}
+} @else {
+  <div class="page-head"><div><h1>Vendas</h1><p>Acompanhe os pedidos dos seus anúncios.</p></div></div>
+
+  <section class="panel">
+    @if (loading()) {
+      <div class="empty" role="status">Carregando vendas...</div>
+    } @else if (loadError()) {
+      <div class="empty">
+        <p role="alert">{{ loadError() }}</p>
+        <button type="button" class="secondary" (click)="loadOrders()">Tentar novamente</button>
+      </div>
+    } @else if (orders().length === 0) {
+      <div class="empty">Nenhum pedido encontrado.</div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Pedido</th><th>Produto</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (order of orders(); track order.id) {
+              <tr>
+                <td><strong class="mono">#{{ order.id }}</strong></td>
+                <td>{{ order.anuncioTitulo }}</td>
+                <td class="nowrap">{{ formatTotal(order.total) }}</td>
+                <td>
+                  <span class="status-tag" [class.paid]="order.status === 'PAGO'" [class.pending]="order.status === 'PENDENTE'">
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}

@@ -10,6 +10,8 @@ export const routes: Routes = [
   ] },
   { path: 'ads', loadComponent: () => import('./features/ads/pages/ads-list/ads-list').then(m => m.AdsList), title: 'Produtos | Segunda Chance' },
   { path: 'ads/:id', loadComponent: () => import('./features/ads/pages/ad-details/ad-details').then(m => m.AdDetails), title: 'Produto | Segunda Chance' },
+  { path: 'pedidos', canActivate: [authGuard], loadComponent: () => import('./features/orders/pages/orders/orders').then(m => m.Orders), title: 'Meus pedidos | Segunda Chance' },
+  { path: 'pedidos/:id', canActivate: [authGuard], loadComponent: () => import('./features/orders/pages/orders/orders').then(m => m.Orders), title: 'Detalhes do pedido | Segunda Chance' },
   { path: 'requests', redirectTo: 'requests/sent', pathMatch: 'full' },
   { path: 'requests/sent', canActivate: [authGuard], loadComponent: () => import('./features/requests/pages/requests-sent/requests-sent').then(m => m.RequestsSent), title: 'Meus interesses | Segunda Chance' },
   { path: 'profile', canActivate: [authGuard], loadComponent: () => import('./features/profile/pages/profile/profile').then(m => m.Profile), title: 'Meu perfil | Segunda Chance' },

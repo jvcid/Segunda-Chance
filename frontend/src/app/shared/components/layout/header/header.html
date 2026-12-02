@@ -9,6 +9,7 @@
       <a routerLink="/ads" routerLinkActive="active">Explorar produtos</a>
       <a routerLink="/about" routerLinkActive="active">Sobre</a>
       @if (isLoggedIn()) {
+        <a routerLink="/pedidos" routerLinkActive="active">Meus pedidos</a>
         <a routerLink="/requests/sent" routerLinkActive="active">Meus interesses</a>
       }
     </nav>
@@ -30,6 +31,7 @@
       <a routerLink="/ads" (click)="closeMobileMenu()">Explorar produtos</a>
       <a routerLink="/about" (click)="closeMobileMenu()">Sobre</a>
       @if (isLoggedIn()) {
+        <a routerLink="/pedidos" (click)="closeMobileMenu()">Meus pedidos</a>
         <a routerLink="/requests/sent" (click)="closeMobileMenu()">Meus interesses</a>
         <a routerLink="/profile" (click)="closeMobileMenu()">Minha conta</a>
         <button type="button" (click)="logout()">Sair</button>

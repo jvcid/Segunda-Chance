@@ -51,22 +51,31 @@ Etapa 3 validada no navegador com catálogo e login da API local em H2. As respo
 
 **GPT-6.2 Sol · esforço médio**
 
-O comprador tem a área de interesses em `/requests/sent`. A listagem e os detalhes de pedidos de compra estão pendentes.
+O comprador tem a área de interesses em `/requests/sent` e acompanha as compras em **Meus pedidos**.
 
-- [ ] Criar a área autenticada **Meus pedidos** na vitrine, com listagem e detalhe. Usar como referência `GET /api/pedidos/me` e `GET /api/pedidos/{id}`, com ID, identificação do produto, total e estado. O comprador vê apenas os próprios pedidos. Reutilizar os padrões de carregamento, lista vazia e erro da vitrine.
-- [ ] Usar `/pedidos/:id` como destino de retorno do checkout. Consultar o pedido na API ao abrir a página e oferecer atualização manual enquanto o pagamento estiver pendente. Exibir o estado confirmado pelo backend, como pendente, pago, recusado ou cancelado, conforme o contrato entregue.
-- [ ] Exibir os pedidos dos anúncios do vendedor na tela **Vendas** do Seller com login real, em uma lista somente leitura com produto, total e estado. Usar como referência `GET /api/pedidos/vendas`. As ações que simulam vendas ficam no modo demonstrativo.
-- [ ] Usar respostas simuladas isoladas para preparar as interfaces, se necessário. Para fechar a etapa, validar com a API de pedidos que comprador e vendedor consultam os registros permitidos e que o status exibido corresponde ao persistido.
+- [x] Criar a área autenticada **Meus pedidos** na vitrine. Consultar `GET /api/pedidos/me` para listar os próprios pedidos e `GET /api/pedidos/{id}` para exibir ID, produto, total e estado. Tratar carregamento, lista vazia e erro.
+- [x] Preparar `/pedidos/:id` para receber o retorno do checkout. Consultar a API ao abrir a página, exibir o estado retornado e oferecer atualização manual enquanto o pagamento estiver pendente.
+- [x] Exibir os pedidos dos anúncios do vendedor na tela **Vendas** do Seller com login real, em uma lista somente leitura com produto, total e estado. Usar como referência `GET /api/pedidos/vendas`. As ações que simulam vendas ficam no modo demonstrativo.
+- [x] Confirmar que o backend configura `/pedidos/:id` como destino de retorno do checkout, com o ID do pedido criado.
+- [x] Validar com a API de pedidos que comprador e vendedor consultam os registros permitidos e que o status exibido corresponde ao persistido.
+
+As interfaces foram verificadas no navegador com respostas HTTP simuladas. O contrato provisório usa `{ id, anuncioTitulo, total, status }`, com total em reais e os estados `PENDENTE`, `PAGO`, `RECUSADO` e `CANCELADO`. Foram conferidos o login com retorno ao pedido, carregamento, lista vazia, falhas, tentativa novamente, atualização manual e separação entre a lista do Seller com login real e a simulação demonstrativa. Os dois builds e os 16 testes do Seller passaram. A vitrine não tem alvo de teste configurado no Angular.
+
+Etapa 4 concluída. O usuário confirmou a validação com a API real de pedidos, incluindo o retorno do checkout ao pedido criado, as permissões de comprador e vendedor e a exibição do status persistido.
 
 ## Etapa 5 — Validar o fluxo e preparar a demonstração
 
 **GPT-6.2 Sol · esforço baixo**
 
-Há testes de regras do Seller e instruções de execução. O roteiro integrado com evidências do MVP ainda está pendente.
+O [roteiro da demonstração](ROTEIRO_DEMONSTRACAO.md) reúne a preparação do ambiente, a compra de teste e as evidências esperadas.
 
-- [ ] Preparar um roteiro reproduzível com a execução das aplicações, uma conta de vendedor, uma conta de comprador, uma categoria existente e um produto de teste cadastrado durante o roteiro.
+- [x] Preparar um roteiro reproduzível com a execução das aplicações, uma conta de vendedor, uma conta de comprador, uma categoria existente e um produto de teste cadastrado durante o roteiro.
 - [ ] Rodar as verificações existentes e testar formulários, navegação e falhas relevantes. No ambiente final, demonstrar com Oracle, API de pedidos e Mercado Pago em modo de teste a publicação do produto, a consulta na vitrine, o checkout e o status final em **Meus pedidos** e **Vendas**.
 - [ ] Registrar evidências da publicação persistida e do pagamento refletido nas duas interfaces. Na validação conjunta do backend, verificar que uma notificação repetida mantém o mesmo pedido e o estado correto.
+
+Ensaio local registrado em 01/12/2026. O anúncio de teste `#1`, **Livro de teste MVP**, permaneceu disponível por R$ 19,90 na API com H2, no Seller após novo login e no detalhe da vitrine. O teste de navegador conferiu o cadastro com confirmação de senha inválida, preço inválido, filtro de categoria, retorno do login e erro de checkout no backend local. Os cenários de pedidos e vendas foram reexecutados com respostas HTTP simuladas, incluindo falha, nova tentativa e atualização do status.
+
+Os dois builds Angular e os 16 testes do Seller passaram. A vitrine não possui alvo de testes Angular. A suíte Maven ficou bloqueada pela dependência incompleta do Surefire no cache e pela indisponibilidade do Maven Central nesta sessão. Para concluir, falta executar o roteiro na homologação com Oracle e Mercado Pago, capturar a publicação e o pagamento nas duas interfaces e conferir a reentrega da notificação com a dupla.
 
 ## Limite da revisão inicial
 
