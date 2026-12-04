@@ -7,7 +7,7 @@ import { SellerOrder, SellerOrders } from '../core/orders.service';
 import { SellerStore } from '../core/store';
 
 const statusLabels: ReadonlyMap<string, string> = new Map([
-  ['PENDENTE', 'Pendente'],
+  ['PENDENTE_PAGAMENTO', 'Pendente'],
   ['PAGO', 'Pago'],
   ['RECUSADO', 'Recusado'],
   ['CANCELADO', 'Cancelado'],

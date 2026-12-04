@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import com.unifor.segundachance.entity.enums.PedidoStatus;
+import java.time.LocalDateTime;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +25,13 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
     // Lista as vendas de um usuário.
     List<Pedido> findByVendedorIdOrderByCreatedAtDesc(
             Integer vendedorId
+    );
+
+    Optional<Pedido> findFirstByAnuncio_IdAndComprador_IdAndStatusAndReservaExpiraEmAfterOrderByCreatedAtDesc(
+            Integer anuncioId,
+            Integer compradorId,
+            PedidoStatus status,
+            LocalDateTime agora
     );
 
     // Busca um pedido com bloqueio pessimista.

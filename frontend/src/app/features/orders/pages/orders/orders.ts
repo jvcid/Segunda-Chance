@@ -16,7 +16,7 @@ type OrdersView =
   | { kind: 'error' };
 
 const statusLabels: ReadonlyMap<string, string> = new Map([
-  ['PENDENTE', 'Pendente'],
+  ['PENDENTE_PAGAMENTO', 'Pendente'],
   ['PAGO', 'Pago'],
   ['RECUSADO', 'Recusado'],
   ['CANCELADO', 'Cancelado'],
