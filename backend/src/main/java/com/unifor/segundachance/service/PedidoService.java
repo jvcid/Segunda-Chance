@@ -13,11 +13,12 @@ import com.unifor.segundachance.exception.ResourceNotFoundException;
 import com.unifor.segundachance.repository.AnuncioRepository;
 import com.unifor.segundachance.repository.PedidoRepository;
 import com.unifor.segundachance.security.AuthenticatedUserService;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -37,7 +38,6 @@ public class PedidoService {
         this.authenticatedUserService = authenticatedUserService;
     }
 
-
     @Transactional
     public PedidoResponseDTO criarPedido(Integer anuncioId) {
 
@@ -50,6 +50,8 @@ public class PedidoService {
             );
         }
 
+        // Bloqueia o anúncio durante a operação para
+        // evitar reservas concorrentes.
         Anuncio anuncio = anuncioRepository
                 .findWithLockById(anuncioId)
                 .orElseThrow(() ->
@@ -61,12 +63,6 @@ public class PedidoService {
         if (anuncio.getTipo() != TipoAnuncio.VENDA) {
             throw new BusinessException(
                     "O anúncio não está disponível para compra"
-            );
-        }
-
-        if (anuncio.getStatus() != StatusAnuncio.DISPONIVEL) {
-            throw new BusinessException(
-                    "O produto não está disponível"
             );
         }
 
@@ -95,6 +91,34 @@ public class PedidoService {
             );
         }
 
+        // Reutiliza uma reserva válida do mesmo comprador.
+        // Isso permite tentar novamente após uma falha
+        // na criação da preferência de pagamento.
+        if (anuncio.getStatus() == StatusAnuncio.RESERVADO) {
+
+            Pedido pedidoExistente = pedidoRepository
+                    .findFirstByAnuncio_IdAndComprador_IdAndStatusAndReservaExpiraEmAfterOrderByCreatedAtDesc(
+                            anuncioId,
+                            comprador.getId(),
+                            PedidoStatus.PENDENTE_PAGAMENTO,
+                            LocalDateTime.now()
+                    )
+                    .orElseThrow(() -> new BusinessException(
+                            "O produto está reservado e indisponível"
+                    ));
+
+            return toResponseDTO(pedidoExistente);
+        }
+
+        // Se não existe uma reserva reutilizável,
+        // o anúncio precisa estar disponível.
+        if (anuncio.getStatus() != StatusAnuncio.DISPONIVEL) {
+            throw new BusinessException(
+                    "O produto não está disponível"
+            );
+        }
+
+        // Criação de um novo pedido.
         Pedido pedido = new Pedido();
 
         pedido.setAnuncio(anuncio);
@@ -103,6 +127,7 @@ public class PedidoService {
         pedido.setValorTotal(preco);
         pedido.setStatus(PedidoStatus.PENDENTE_PAGAMENTO);
 
+        // A reserva permanece válida por 15 minutos.
         pedido.setReservaExpiraEm(
                 LocalDateTime.now().plusMinutes(15)
         );
@@ -184,7 +209,6 @@ public class PedidoService {
         );
     }
 
-
     @Transactional(readOnly = true)
     public Pedido buscarPedidoParaCheckout(Integer pedidoId) {
 
@@ -211,7 +235,16 @@ public class PedidoService {
             );
         }
 
-        // Inicializa os dados necessários dentro da transação.
+        // Impede o checkout de uma reserva expirada.
+        if (pedido.getReservaExpiraEm() == null
+                || !pedido.getReservaExpiraEm()
+                .isAfter(LocalDateTime.now())) {
+            throw new BusinessException(
+                    "A reserva deste pedido expirou"
+            );
+        }
+
+        // Inicializa o anúncio dentro da transação.
         pedido.getAnuncio().getTitulo();
 
         return pedido;
@@ -222,6 +255,7 @@ public class PedidoService {
             Integer pedidoId,
             String preferenceId
     ) {
+
         User comprador =
                 authenticatedUserService.getAuthenticatedUser();
 
@@ -261,5 +295,4 @@ public class PedidoService {
 
         pedidoRepository.save(pedido);
     }
-
 }

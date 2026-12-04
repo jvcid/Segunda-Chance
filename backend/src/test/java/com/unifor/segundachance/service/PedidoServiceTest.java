@@ -225,4 +225,123 @@ class PedidoServiceTest {
                 () -> pedidoService.buscarMinhaCompra(50)
         );
     }
+
+    @Test
+    void deveReutilizarReservaValidaDoMesmoComprador() {
+
+        anuncio.setStatus(StatusAnuncio.RESERVADO);
+
+        Pedido pedidoExistente = new Pedido();
+        pedidoExistente.setId(50);
+        pedidoExistente.setAnuncio(anuncio);
+        pedidoExistente.setComprador(comprador);
+        pedidoExistente.setVendedor(vendedor);
+        pedidoExistente.setValorTotal(
+                new BigDecimal("75.00")
+        );
+        pedidoExistente.setStatus(
+                PedidoStatus.PENDENTE_PAGAMENTO
+        );
+        pedidoExistente.setReservaExpiraEm(
+                LocalDateTime.now().plusMinutes(10)
+        );
+
+        when(authenticatedUserService.getAuthenticatedUser())
+                .thenReturn(comprador);
+
+        when(anuncioRepository.findWithLockById(10))
+                .thenReturn(Optional.of(anuncio));
+
+        when(pedidoRepository
+                .findFirstByAnuncio_IdAndComprador_IdAndStatusAndReservaExpiraEmAfterOrderByCreatedAtDesc(
+                        eq(10),
+                        eq(1),
+                        eq(PedidoStatus.PENDENTE_PAGAMENTO),
+                        any(LocalDateTime.class)
+                ))
+                .thenReturn(Optional.of(pedidoExistente));
+
+        PedidoResponseDTO resultado =
+                pedidoService.criarPedido(10);
+
+        assertEquals(50, resultado.id());
+
+        assertEquals(
+                PedidoStatus.PENDENTE_PAGAMENTO,
+                resultado.status()
+        );
+
+        assertEquals(
+                StatusAnuncio.RESERVADO,
+                anuncio.getStatus()
+        );
+
+        verify(pedidoRepository, never())
+                .save(any(Pedido.class));
+
+        verify(anuncioRepository, never())
+                .save(any(Anuncio.class));
+    }
+
+    @Test
+    void naoDeveReutilizarReservaDeOutroComprador() {
+
+        anuncio.setStatus(StatusAnuncio.RESERVADO);
+
+        when(authenticatedUserService.getAuthenticatedUser())
+                .thenReturn(comprador);
+
+        when(anuncioRepository.findWithLockById(10))
+                .thenReturn(Optional.of(anuncio));
+
+        when(pedidoRepository
+                .findFirstByAnuncio_IdAndComprador_IdAndStatusAndReservaExpiraEmAfterOrderByCreatedAtDesc(
+                        eq(10),
+                        eq(1),
+                        eq(PedidoStatus.PENDENTE_PAGAMENTO),
+                        any(LocalDateTime.class)
+                ))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                BusinessException.class,
+                () -> pedidoService.criarPedido(10)
+        );
+
+        verify(pedidoRepository, never())
+                .save(any(Pedido.class));
+
+        verify(anuncioRepository, never())
+                .save(any(Anuncio.class));
+    }
+
+    @Test
+    void naoDeveReutilizarReservaExpirada() {
+
+        anuncio.setStatus(StatusAnuncio.RESERVADO);
+
+        when(authenticatedUserService.getAuthenticatedUser())
+                .thenReturn(comprador);
+
+        when(anuncioRepository.findWithLockById(10))
+                .thenReturn(Optional.of(anuncio));
+
+        when(pedidoRepository
+                .findFirstByAnuncio_IdAndComprador_IdAndStatusAndReservaExpiraEmAfterOrderByCreatedAtDesc(
+                        eq(10),
+                        eq(1),
+                        eq(PedidoStatus.PENDENTE_PAGAMENTO),
+                        any(LocalDateTime.class)
+                ))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                BusinessException.class,
+                () -> pedidoService.criarPedido(10)
+        );
+
+        verify(pedidoRepository, never())
+                .save(any(Pedido.class));
+    }
+
 }

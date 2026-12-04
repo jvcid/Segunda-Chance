@@ -37,10 +37,27 @@ public class CheckoutService {
                 );
 
         try {
-            Preference preference =
-                    mercadoPagoService.criarPreferencia(pedido);
+            Preference preference;
 
-            if (preference.getId() == null
+            String preferenceId =
+                    pedido.getMercadoPagoPreferenceId();
+
+            if (preferenceId != null
+                    && !preferenceId.isBlank()) {
+
+                // Recupera a preferência existente.
+                preference = mercadoPagoService
+                        .consultarPreferencia(preferenceId);
+
+            } else {
+
+                // Cria uma preferência para o pedido.
+                preference = mercadoPagoService
+                        .criarPreferencia(pedido);
+            }
+
+            if (preference == null
+                    || preference.getId() == null
                     || preference.getId().isBlank()
                     || preference.getInitPoint() == null
                     || preference.getInitPoint().isBlank()) {
@@ -50,13 +67,27 @@ public class CheckoutService {
                 );
             }
 
-            pedidoService.associarPreferencia(
-                    pedidoCriado.id(),
-                    preference.getId()
-            );
+            // Confirma que a preferência recuperada
+            // pertence ao pedido solicitado.
+            if (!pedido.getId().toString().equals(
+                    preference.getExternalReference())) {
+
+                throw new BusinessException(
+                        "A preferência não corresponde ao pedido"
+                );
+            }
+
+            if (preferenceId == null
+                    || preferenceId.isBlank()) {
+
+                pedidoService.associarPreferencia(
+                        pedido.getId(),
+                        preference.getId()
+                );
+            }
 
             return new CheckoutResponseDTO(
-                    pedidoCriado.id(),
+                    pedido.getId(),
                     preference.getInitPoint()
             );
 
